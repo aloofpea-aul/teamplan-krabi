@@ -214,6 +214,13 @@ td.c,th.c{text-align:center}
  .pg:last-child{page-break-after:auto;break-after:auto}
 }
 .qbar{margin-top:8px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb}.qtrack{height:10px;border-radius:6px;background:#e5e7eb;overflow:hidden;margin:8px 0 6px}.qtrack>div{height:100%;border-radius:6px;transition:width .4s}
+.fsb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer}
+body.fs header,body.fs nav.bottom,body.fs #oaBar{display:none!important}body.fs main{padding:0!important;height:100vh!important}body.fs .wrap{max-width:none!important;padding:8px 10px!important}
+body.fs .cal .d{min-height:calc((100vh - 110px)/6)}body.fs .cal .ev{font-size:14px}body.fs .cal .num{font-size:16px}
+.fsbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.fsbar b{font-size:20px}.fsl{font-size:13px;color:var(--mute)}.fsl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:-1px}
+.hbn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:8px 10px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 14px;margin-top:6px}.hr2{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}.hr2 b{color:#b91c1c;min-width:110px}
+.hadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.hadd input{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.hadd #hT{flex:1;min-width:180px}
 </style>
 </head>
 <body>
@@ -242,6 +249,6 @@ td.c,th.c{text-align:center}
  <div id="pendBody"></div>
  <button class="btn pri" onclick="reload().catch(e=>toast(e.message))">ตรวจสอบอีกครั้ง</button> <button class="btn" onclick="logout()">ออกจากระบบ</button></div></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

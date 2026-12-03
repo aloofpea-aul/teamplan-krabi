@@ -162,7 +162,7 @@ function renderNav(){
   document.getElementById('nav').innerHTML=tabs.map(([k,i,t])=>`<button class="${TAB===k?'on':''}" onclick="go('${k}')"><span class="ic">${i}</span>${t}</button>`).join('');
 }
 function go(t){TAB=t;render();document.querySelector('main').scrollTop=0}
-function render(){if(!S||S.me.status!=='approved')return;renderNav();oaBar();({cal:vCal,up:vUp,book:vBook,rpt:vRpt,set:vSet,ana:vAna,hlp:vHlp})[TAB]()}
+function render(){if(!S||S.me.status!=='approved')return;if(FS&&!['cal','book'].includes(TAB))fsToggle(false);renderNav();oaBar();({cal:vCal,up:vUp,book:vBook,rpt:vRpt,set:vSet,ana:vAna,hlp:vHlp})[TAB]();if(FS&&TAB==='book')document.getElementById('view').insertAdjacentHTML('afterbegin',fsBar())}
 
 // ---------- helpers ----------
 function evOn(date){return EV.filter(e=>date>=e.start&&date<=e.end)}
@@ -389,8 +389,9 @@ const legend=()=>`<div class="legend">${UNITS.map(u=>`<span><i style="background
 // ---------- view: calendar ----------
 function setCM(m){CM=m;vCal()}
 function vCal(){
+  if(FS)return vCalFS();
   document.getElementById('view').innerHTML=`${hlCard()}
-  <div class="card">${monthNav(CM,'setCM')}${legend()}
+  <div class="card">${monthNav(CM,'setCM')}${legend()}<div style="text-align:right;margin-top:6px"><button class="fsb" onclick="fsToggle(true)">⛶ แสดงปฏิทินเต็มจอ</button></div>
   <label class="note" style="margin-top:8px;display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="flex:none;width:18px;height:18px;margin:2px 0 0" ${SHOWX?'checked':''} onchange="SHOWX=this.checked;vCal()"><span>แสดงงานนอกแผนระดมทีม (งานที่แต่ละหน่วยจัดเอง — ไม่นับในระบบ)</span></label>
   <div class="row" style="margin-top:6px"><label class="note" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" style="flex:none;width:18px;height:18px;margin:0" ${SHOWUP?'checked':''} onchange="SHOWUP=this.checked;vCal()"><span>แสดงแผนหน่วย${seeAllUp()?'':' '+esc(S.me.unit)+'.'}</span></label>
   ${seeAllUp()&&SHOWUP?`<select onchange="UPU=this.value;vCal()"><option value="">ทุกหน่วย</option>${UNITS.map(u=>`<option value="${u.id}" ${u.id===UPU?'selected':''}>${u.name}</option>`).join('')}</select>`:''}</div></div>
@@ -631,6 +632,7 @@ function vSet(){
     ${[['allowWeekend','เปิดให้เลือกเสาร์-อาทิตย์ได้'],['lockTraining','ล็อกวันอบรมทักษะ'],['lockMeeting','ล็อกวันประชุม']].map(([k,t])=>`<label class="row" style="margin:8px 0"><input type="checkbox" ${c[k]?'checked':''} onchange="DRAFT.${k}=this.checked"> ${t}</label>`).join('')}
     <p class="note">วันหยุด PEA ล็อกอัตโนมัติ · วันที่หน่วยอื่นเลือกแล้วล็อกทันที (ระดมทีมวันละ 1 งาน)<br>เพิ่ม/แก้ วันหยุด วันอบรม วันประชุม และวันที่ กบ.06 ไปนอกพื้นที่ ได้โดยแตะวันในหน้าปฏิทิน — ควรใส่ให้ครบก่อนกด “เปิดให้เลือกวัน”</p>
   </div></div>
+  ${holCard()}
   ${S.users?usersCard():''}
   <div class="card"><b>ประวัติการแก้ไขโดยผู้ดูแล</b><table style="margin-top:6px">${(S.audit||[]).slice(0,25).map(a=>`<tr><td class="note" style="white-space:nowrap">${esc(String(a.at).slice(0,16).replace('T',' '))}</td><td>${esc(a.by)}</td><td>${esc(a.action)}</td><td class="note">${esc(a.detail)}</td></tr>`).join('')||'<tr><td class="note">ยังไม่มี</td></tr>'}</table></div>`;
 }
@@ -949,6 +951,36 @@ function fitDoc(){const w=document.getElementById('docWrap');if(!w)return;const 
   pa.style.zoom=Math.min(1,(w.clientWidth-4)/(pa.querySelector('.land')?1123:794))}
 addEventListener('beforeprint',()=>{const pa=document.getElementById('printArea');if(pa)pa.style.zoom=1});
 addEventListener('afterprint',()=>fitDoc());
+
+// ================= ปฏิทินเต็มจอ (ขึ้นโปรเจกเตอร์) =================
+let FS=false;
+function fsToggle(on){FS=on===undefined?!FS:on;document.body.classList.toggle('fs',FS);
+  try{if(FS&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!FS&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  render()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&FS){FS=false;document.body.classList.remove('fs');render()}});
+document.addEventListener('keydown',e=>{if(!FS||TAB!=='cal')return;if(e.key==='ArrowLeft'){CM=prevMonth(CM);render()}if(e.key==='ArrowRight'){CM=nextMonth(CM);render()}});
+function fsBar(nav){const[y,m]=CM.split('-').map(Number);return `<div class="fsbar">${nav?`<button class="btn" onclick="CM=prevMonth(CM);render()">‹</button><b>แผนงานระดมทีม กฟจ.กระบี่ · ${TM[m-1]} ${y+543}</b><button class="btn" onclick="CM=nextMonth(CM);render()">›</button>`:'<b>แผนงานระดมทีม กฟจ.กระบี่</b>'}<span class="sp"></span>
+  ${nav?`<span class="fsl">${UNITS.map(u=>`<i style="background:${u.c}"></i>${u.id}.`).join(' ')}</span>`:''}<button class="btn pri" onclick="fsToggle(false)">✕ ออกจากเต็มจอ</button></div>`}
+function vCalFS(){document.getElementById('view').innerHTML=fsBar(true)+calGrid(CM,d=>dayCell(d))}
+
+// ================= วันหยุด PEA (นำเข้ารายปี + เพิ่มวันหยุดพิเศษได้ตลอด) =================
+const PEA_HOL={2570:[['2027-01-01','วันขึ้นปีใหม่'],['2027-02-22','ชดเชยวันมาฆบูชา'],['2027-04-06','วันจักรี'],['2027-04-13','วันสงกรานต์'],['2027-04-14','วันสงกรานต์'],['2027-04-15','วันสงกรานต์'],['2027-05-03','ชดเชยวันแรงงานแห่งชาติ'],['2027-05-04','วันฉัตรมงคล'],['2027-05-20','วันวิสาขบูชา'],['2027-06-03','วันเฉลิมฯ พระราชินี'],['2027-07-19','ชดเชยวันอาสาฬหบูชา'],['2027-07-28','วันเฉลิมฯ ร.10'],['2027-08-12','วันแม่แห่งชาติ'],['2027-10-13','วันนวมินทรมหาราช'],['2027-10-25','ชดเชยวันปิยมหาราช'],['2027-12-06','ชดเชยวันพ่อแห่งชาติ'],['2027-12-10','วันรัฐธรรมนูญ'],['2027-12-31','วันสิ้นปี']]};
+let HY=0;
+function holCard(){if(!isPlanner())return '';if(!HY)HY=+SETM.slice(0,4)+543;const y=HY,g=y-543;
+  const sdd=s=>{const d=parse(s);return `${TDS[d.getUTCDay()]}. ${d.getUTCDate()} ${TMS[d.getUTCMonth()]}`};
+  const hs=EV.filter(e=>e.type==='H'&&e.start.startsWith(String(g))).sort((a,b)=>a.start<b.start?-1:1);
+  const miss=(PEA_HOL[y]||[]).filter(([d])=>!hs.some(e=>e.start<=d&&e.end>=d));
+  return `<div class="card" id="holCard"><div class="row"><b>🔴 วันหยุด PEA</b><button class="btn" onclick="HY--;vSet()">‹</button><b>ปี ${y}</b><button class="btn" onclick="HY++;vSet()">›</button><span class="sp"></span><span class="note">${hs.length} วัน · ล็อกไม่ให้เลือกวันดับไฟอัตโนมัติ</span></div>
+  ${miss.length?`<div class="hbn">มีวันหยุดประจำปี ${y} ที่ยังไม่อยู่ในระบบ ${miss.length} วัน <button class="btn pri" onclick="holImport(${y})">⬇ นำเข้าทั้งหมด</button></div>`:''}
+  <div class="hl2">${hs.map(e=>`<div class="hr2"><b>${sdd(e.start)}${e.end!==e.start?' – '+sdd(e.end):''}</b><span class="sp">${esc(e.title)}</span><button class="btn ghost" title="ลบ" onclick="delEv('${e.id}')">🗑</button></div>`).join('')||'<div class="note" style="padding:8px">ยังไม่มีวันหยุดของปีนี้</div>'}</div>
+  <div class="hadd"><input type="date" id="hS" value="${g}-01-01"><span class="note">ถึง</span><input type="date" id="hE"><input id="hT" placeholder="ชื่อวันหยุด เช่น วันหยุดพิเศษ (มติ ครม.)"><button class="btn ok" onclick="holAdd()">+ เพิ่มวันหยุด</button></div>
+  <p class="note">เพิ่มวันหยุดพิเศษได้ตลอด ทั้งที่นี่และในปฏิทิน (แตะวัน → + วันหยุด) · ถ้ามีหน่วยเลือกวันนั้นไว้แล้ว งานเดิมไม่ถูกลบ ให้ใช้ขอเปลี่ยนแผน</p></div>`}
+async function holImport(y){const miss=(PEA_HOL[y]||[]).filter(([d])=>!EV.some(e=>e.type==='H'&&e.start<=d&&e.end>=d));if(!miss.length)return;
+  toast('กำลังนำเข้า '+miss.length+' วัน…',6000);let n=0;
+  for(const [d,t] of miss){try{await api('addEvent',{ev:{start:d,end:d,type:'H',title:t,unit:''}});n++}catch(e){toast('⚠ '+d+' '+e.message,4000)}}
+  await reload(true);toast('นำเข้าวันหยุดปี '+y+' แล้ว '+n+' วัน')}
+async function holAdd(){const s=document.getElementById('hS').value,e=document.getElementById('hE').value||s,t=document.getElementById('hT').value.trim();
+  if(!s||!t)return toast('ใส่วันที่และชื่อวันหยุด');await act('addEvent',{ev:{start:s,end:e<s?s:e,type:'H',title:t,unit:''}},'เพิ่มวันหยุดแล้ว')}
 
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeSheet()};
 addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(render,200)});
