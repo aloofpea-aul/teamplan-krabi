@@ -23,7 +23,7 @@ function todos(u){const out=[];const c=CFG&&S.active?CFG():null;
     .forEach(e=>out.push({lv:'bad',ic:'✉️',t:'แนบหนังสือเชิญ',s:`ดับไฟ ${sd(e.start)} · ${esc(e.title)}`,b:`<label class="btn pri">แนบไฟล์<input type="file" multiple hidden onchange="attUp('${e.id}','inv',this,'${e.start}')"></label>`}));
   EV.filter(e=>e.type==='O'&&e.unit===u&&e.start<=TODAY&&e.start>=addD(TODAY,-60)&&!attInfo(e).done).sort((a,b)=>a.start<b.start?-1:1)
     .forEach(e=>{const a=attInfo(e);out.push({lv:'warn',ic:'💰',t:'ส่งค่าแรงให้หน่วยที่มาช่วย',s:`งาน ${sd(e.start)} · ส่งแล้ว ${a.cov.length}/${a.need.length} หน่วย`,b:`<button class="btn pri" onclick="dayClick('${e.start}')">แนบไฟล์</button>`})});
-  if(isCo()){const w=HLR().filter(r=>r.st==='wait_admin').length;if(w)out.push({lv:'hot',ic:'👑',t:`คำขอเปลี่ยนแผนรออนุมัติ ${w} รายการ`,s:'ผ่านการยินยอมของหน่วยคู่สลับแล้ว',b:`<button class="btn pri" onclick="document.querySelector('main').scrollTop=0">ดูด้านบน</button>`});
+  if(isCo()){const w=HLR().filter(r=>r.st==='wait_admin').length;if(w)out.push({lv:'hot',ic:'👑',t:`คำขอเปลี่ยนแผนรออนุมัติ ${w} รายการ`,s:'ผ่านการยินยอมของหน่วยคู่สลับแล้ว',b:`<button class="btn pri" onclick="big()?document.querySelector('.la').scrollTo(0,9999):openSide()">ดูคำขอ</button>`});
     const p=(S.users||[]).filter(x=>x.status==='pending').length;if(p)out.push({lv:'hot',ic:'👤',t:`ผู้ใช้ใหม่รออนุมัติ ${p} คน`,s:'กำหนดสิทธิ์ในหน้าแอดมิน',b:`<button class="btn pri" onclick="go('set')">ไปอนุมัติ</button>`})}
   return out}
 const todoHtml=l=>l.length?l.map(x=>`<div class="td ${x.lv}"><div class="ic">${x.ic}</div><div class="tx"><b>${x.t}</b><div>${x.s}</div></div>${x.b}</div>`).join('')
@@ -52,22 +52,39 @@ function cfT(k){CF[k]=!CF[k];vCal()}
 const keep=e=>{if(e.type==='O')return !CF.mine||e.unit===myU();return 'HTM'.includes(e.type)||(e.type==='L'&&CF.hl)};
 const rk={H:0,O:1,T:2,M:3,L:4};
 const dotOf=e=>`<i class="sd ${stOf(e).c}"></i>`;
-function vCal(){const u=myU();const days=monthDays(CM);const T=todos(u);const mob=!wide();
-  let h=hlCard();
-  if(T.length)h+=`<div class="card c2 tdc"><div class="h2 red">⚠ ต้องทำ ${T.length} เรื่อง</div>${todoHtml(TDALL||mob===false?T:T.slice(0,3))}${mob&&!TDALL&&T.length>3?`<button class="btn" style="width:100%;justify-content:center;margin-bottom:8px" onclick="TDALL=true;vCal()">ดูอีก ${T.length-3} เรื่อง ▾</button>`:''}</div>`;
-  h+=`<div class="card">${monthNav(CM,'setCM')}
+// แผงด้านข้าง: ต้องทำ + คำขอเปลี่ยนแผน + หน่วยเราไปช่วย (คอม = ติดขวา · ไอแพด/มือถือ = เปิดเป็นแผ่นเลื่อน)
+function sidePanel(u){const T=todos(u);const lim=addD(TODAY,14);
+  const help=EV.filter(e=>e.type==='O'&&e.unit!==u&&e.start>=TODAY&&e.start<=lim&&attNeed(e).includes(u)).sort((a,b)=>a.start<b.start?-1:1);
+  const hc=hlCard().replace(/<div class="card"[^>]*>/,'<div class="spb">');
+  return `<div class="sph"><b class="${T.length?'red':''}">${T.length?`⚠ ต้องทำ ${T.length} เรื่อง`:'✅ ไม่มีงานค้าง'}</b></div>${T.length?todoHtml(T):''}
+   <div class="sph"><b>🔁 คำขอเปลี่ยนแผน</b></div>${hc}
+   ${help.length?`<div class="sph"><b>🤝 หน่วยเราไปช่วย (2 สัปดาห์)</b></div>${help.map(e=>`<div class="lr" onclick="closeSide();dayClick('${e.start}')"><div class="dt"><small>${TDS[dow(e.start)]}.</small><b>${+e.start.slice(8)}</b></div>${uTag(e.unit,1)}<div class="sp tt">${esc(e.title)}</div></div>`).join('')}`:''}`}
+function openSide(){const u=myU();const el=document.getElementById('sideDrawer');el.innerHTML=`<div class="sdw"><div class="row"><b style="font-size:17px">งานของ ${u}.</b><span class="sp"></span><button class="btn ghost" onclick="closeSide()">✕</button></div>${sidePanel(u)}</div>`;el.classList.add('on')}
+function closeSide(){const el=document.getElementById('sideDrawer');if(el)el.classList.remove('on')}
+const big=()=>innerWidth>=1100;
+function vCal(){const u=myU();const days=monthDays(CM);const T=todos(u);const mob=innerWidth<700;const pc=big();
+  if(!document.getElementById('sideDrawer'))document.body.insertAdjacentHTML('beforeend','<div id="sideDrawer" onclick="if(event.target===this)closeSide()"></div>');
+  const nReq=HLR().filter(r=>['wait_peer','wait_admin'].includes(r.st)).length;
+  const bar=`<div class="card">${monthNav(CM,'setCM')}
    <div class="chips"><button class="${CF.mine?'':'on'}" onclick="CF.mine=false;vCal()">ทุกหน่วย</button><button class="${CF.mine?'on':''}" onclick="CF.mine=true;vCal()">เฉพาะหน่วยฉัน</button>
    <button class="tg2 ${CF.hl?'on':''}" onclick="cfT('hl')">${CF.hl?'✓ ':'+ '}กบ.06</button><button class="tg2 ${CF.up?'on':''}" onclick="cfT('up')">${CF.up?'✓ ':'+ '}แผนหน่วย</button>
-   ${mob?`<span class="sp"></span><button class="${CV==='grid'?'on':''}" onclick="CV='grid';vCal()">ตาราง</button><button class="${CV==='list'?'on':''}" onclick="CV='list';vCal()">รายการ</button>`:''}</div>
+   <span class="sp"></span>${mob?`<button class="${CV==='grid'?'on':''}" onclick="CV='grid';vCal()">ตาราง</button><button class="${CV==='list'?'on':''}" onclick="CV='list';vCal()">รายการ</button>`:''}
+   ${pc||mob?'':`<button class="rq" onclick="hlPick()">🔁 ขอเปลี่ยนแผน</button>`}${mob?'':`<button class="fsb" onclick="fsToggle(true)">⛶ เต็มจอ</button>`}</div>
    <div class="lg2"><span><i class="sd ok"></i>เอกสารครบ</span><span><i class="sd bad"></i>ขาดหนังสือเชิญ</span><span><i class="sd warn"></i>ค่าแรงยังไม่ครบ</span></div></div>`;
-  if(mob&&CV==='list'){h+=calList(days,u)}
+  let body;
+  if(mob&&CV==='list')body=calList(days,u);
   else{const cell=d=>{const ev=evOn(d).filter(keep).sort((a,b)=>rk[a.type]-rk[b.type]);const w=[0,6].includes(dow(d));const ups=CF.up?upOn(d):[];
       return `<div class="d d2 ${w?'we':''} ${ev.some(e=>e.type==='H')?'hol':''} ${d===TODAY?'today':''}" onclick="dayClick('${d}')"><div class="num">${+d.slice(8)}</div>${ev.map(e=>
         e.type==='O'?(mob?`<div class="eo m" style="background:${U[e.unit]?.c}">${dotOf(e)}${e.unit}.</div>`:`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b> ${esc(e.title)}</div>${stTag(e)}`):
         e.type==='H'?`<div class="eh">${mob?'หยุด':esc(e.title)}</div>`:e.type==='L'?`<div class="el">⚡${mob?'06':' '+esc(e.title)}</div>`:`<div class="em">${e.type==='T'?'🎓':'🗓'}${mob?'':' '+esc(e.title)}</div>`).join('')}
         ${ups.map(x=>`<div class="eu" style="border-color:${U[x.unit]?.c}">${x.unit}.${mob?'':' '+esc(x.title)}</div>`).join('')}</div>`};
-    h+=calGrid(CM,cell)}
-  document.getElementById('view').innerHTML=h+`<p class="note">แตะวันที่เพื่อดูรายละเอียด แนบหนังสือเชิญ/ค่าแรง และแนบรูปหน้างาน</p>`;
+    body=calGrid(CM,cell)}
+  // แถบสรุปบนมือถือ/ไอแพด: 1 บรรทัด แตะแล้วเปิดแผ่นเลื่อน
+  const first=T[0];
+  const strip=pc?'':(T.length||nReq)?`<button class="tstrip ${T.some(x=>x.lv==='hot')?'hot':''}" onclick="openSide()"><span class="n">${T.length+(T.length?0:nReq)}</span><span class="sp"><b>${T.length?`ต้องทำ ${T.length} เรื่อง`:`คำขอเปลี่ยนแผน ${nReq} รายการ`}</b><small>${first?first.ic+' '+first.t:'แตะเพื่อดู'}</small></span><em>ดู ›</em></button>`:'';
+  const main=`${strip}${bar}${body}<p class="note">แตะวันที่เพื่อดูรายละเอียด แนบหนังสือเชิญ/ค่าแรง และแนบรูปหน้างาน</p>`;
+  document.getElementById('view').innerHTML=pc?`<div class="lay"><div class="lm">${main}</div><aside class="la">${sidePanel(u)}</aside></div>`:main;
+  if(document.getElementById('sideDrawer').classList.contains('on'))openSide();
 }
 function calList(days,u){let h='';let any=false;
   [...new Set(days.map(wkStart))].forEach(ws=>{const dd=days.filter(d=>d>=ws&&d<=addD(ws,6));
@@ -151,8 +168,7 @@ function vCalFS(){const days=monthDays(CM);const[y,m]=CM.split('-').map(Number);
       e.type==='O'?`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b> ${esc(e.title)}${e.hl?' ⚡':''}</div>`:e.type==='H'?`<div class="eh">${esc(e.title)}</div>`:e.type==='L'?`<div class="el">⚡ ${esc(e.title)}</div>`:`<div class="em">${e.type==='T'?'🎓':'🗓'} ${esc(e.title)}</div>`).join('')}</div>`};
   document.getElementById('view').innerHTML=`<div class="fsbar"><button class="btn" onclick="CM=prevMonth(CM);render()">‹</button><b>แผนงานระดมทีม กฟจ.กระบี่ · ${TM[m-1]} ${y+543}</b><button class="btn" onclick="CM=nextMonth(CM);render()">›</button><span class="sp"></span>
    <button class="btn ${CF.hl?'pri':''}" onclick="CF.hl=!CF.hl;render()">⚡ กบ.06</button><span class="fsl">${UNITS.map(u=>`<i style="background:${u.c}"></i>${u.id}.`).join(' ')}</span><button class="btn pri" onclick="fsToggle(false)">✕ ออกจากเต็มจอ</button></div>${calGrid(CM,cell)}`}
-const _vCal=vCal;vCal=function(){if(FS)return vCalFS();_vCal();const n=document.querySelector('#view .monthnav, #view .card .row');
-  const card=[...document.querySelectorAll('#view .card')].find(c=>c.querySelector('.chips'));if(card)card.querySelector('.chips').insertAdjacentHTML('beforeend',`<button class="fsb" onclick="fsToggle(true)">⛶ เต็มจอ</button>`)};
+const _vCal=vCal;vCal=function(){if(FS)return vCalFS();_vCal()};
 
 // ================= เลือกวัน (แบบใหม่) =================
 function vBook2(){const v=document.getElementById('view');const c=S.active&&CFG();
