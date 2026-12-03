@@ -251,5 +251,12 @@ body.fs .cal .d{min-height:calc((100vh - 110px)/6)}body.fs .cal .ev{font-size:14
  <button class="btn pri" onclick="reload().catch(e=>toast(e.message))">ตรวจสอบอีกครั้ง</button> <button class="btn" onclick="logout()">ออกจากระบบ</button></div></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="app.js?v=28"></script><script src="ui2.js?v=1"></script>
+<script>
+// iPhone แอปจากหน้าจอโฮม: iOS ให้ความสูงจอสั้นกว่าจริงเท่าแถบสถานะ ทำให้เมนูล่างลอย → ขยายให้เต็มจอจริง
+(function(){if(!navigator.standalone)return;function fit(){var a=document.querySelector('.app');if(!a)return;
+  var full=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);var gap=full-innerHeight;
+  if(gap>0&&gap<120){a.style.bottom='auto';a.style.height=full+'px'}else{a.style.bottom='';a.style.height=''}}
+  addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});document.addEventListener('DOMContentLoaded',fit);setTimeout(fit,500)})();
+</script>
 </body>
 </html>
