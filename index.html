@@ -3,7 +3,8 @@
 <head>
 <script src="/pea-hub.js" data-app="teamplan" data-gate="off"></script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ไม่ใส่ viewport-fit=cover เหมือนศูนย์รวมงาน/พาโทรล เพื่อให้ขอบบน-ล่างชนจอเมื่อเปิดจากศูนย์รวมงานบน iPhone -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>แผนงานระดมทีม กฟจ.กระบี่</title>
 <meta name="description" content="เลือกวันดับไฟระดมทีมตามลำดับสิทธิ์ · ฮอตไลน์ กบ.06 · อบรม · ประชุม · กฟจ.กระบี่">
 <meta property="og:title" content="⚡ แผนงานระดมทีม กฟจ.กระบี่">
@@ -253,20 +254,11 @@ body.fs .cal .d{min-height:calc((100vh - 110px)/6)}body.fs .cal .ev{font-size:14
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="app.js?v=28"></script><script src="ui2.js?v=1"></script>
 <script>
-// iPhone แอปจากหน้าจอโฮม (iOS 26): จอที่ iOS ให้แอปสั้นกว่าจอจริงเท่าแถบสถานะ (797 จาก 844)
-// ของที่ "ติดจอ" (fixed) จะถูกตัดที่ 797 → เปลี่ยนเป็นวางแบบ absolute สูงเท่าจอจริง เมนูล่างจึงลงไปถึงขอบจอ
-(function(){if(!navigator.standalone)return;function fit(){var a=document.querySelector('.app');if(!a)return;
-  var full=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),gap=full-innerHeight,R=document.documentElement,B=document.body;
-  if(gap>0&&gap<120){R.style.height=B.style.height=full+'px';R.style.overflow=B.style.overflow='hidden';a.style.position='absolute';a.style.top='0';a.style.left='0';a.style.right='0';a.style.bottom='auto';a.style.height=full+'px'}
-  else{R.style.height=B.style.height=R.style.overflow=B.style.overflow='';a.style.position=a.style.top=a.style.left=a.style.right=a.style.bottom=a.style.height=''}}
-  addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,300)});fit();setTimeout(fit,500)})();
-</script>
-<script>
 // ชั่วคราว: วัดขนาดจอบน iPhone (แสดงเฉพาะแอดมิน) เพื่อหาสาเหตุเมนูล่างลอย
 setTimeout(function(){try{if(typeof S==='undefined'||!S||!S.me||S.me.role!=='admin')return;var t=document.createElement('div');t.style.cssText='position:fixed;top:0;bottom:0;left:0;width:1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(t);var cs=getComputedStyle(t);
 var a=document.querySelector('.app').getBoundingClientRect(),n=document.querySelector('nav.bottom').getBoundingClientRect(),v=window.visualViewport||{};
 var d=document.createElement('div');d.id='dbgBox';d.style.cssText='position:fixed;top:40%;left:10%;right:10%;z-index:99999;background:#111;color:#0f0;font:12px monospace;padding:10px;border-radius:10px;white-space:pre-wrap';
-d.textContent='ส่งภาพนี้ให้ Claude (แตะเพื่อปิด) [v3]\nfix: html='+document.documentElement.style.height+' app='+document.querySelector('.app').style.position+'/'+document.querySelector('.app').style.height+'\nstandalone='+navigator.standalone+'\ninner='+innerWidth+'x'+innerHeight+' outer='+outerHeight+'\nscreen='+screen.width+'x'+screen.height+'\nclient='+document.documentElement.clientHeight+' vv='+Math.round(v.height||0)+' off='+Math.round(v.offsetTop||0)+'\nsafeTop='+cs.paddingTop+' safeBot='+cs.paddingBottom+' fixedH='+t.getBoundingClientRect().height+'\napp='+Math.round(a.top)+'..'+Math.round(a.bottom)+' nav='+Math.round(n.top)+'..'+Math.round(n.bottom)+'\nua='+navigator.userAgent.slice(0,120);
+d.textContent='ส่งภาพนี้ให้ Claude (แตะเพื่อปิด) [v4]\nfix: html='+document.documentElement.style.height+' app='+document.querySelector('.app').style.position+'/'+document.querySelector('.app').style.height+'\nstandalone='+navigator.standalone+'\ninner='+innerWidth+'x'+innerHeight+' outer='+outerHeight+'\nscreen='+screen.width+'x'+screen.height+'\nclient='+document.documentElement.clientHeight+' vv='+Math.round(v.height||0)+' off='+Math.round(v.offsetTop||0)+'\nsafeTop='+cs.paddingTop+' safeBot='+cs.paddingBottom+' fixedH='+t.getBoundingClientRect().height+'\napp='+Math.round(a.top)+'..'+Math.round(a.bottom)+' nav='+Math.round(n.top)+'..'+Math.round(n.bottom)+'\nua='+navigator.userAgent.slice(0,120);
 d.onclick=function(){d.remove()};document.body.appendChild(d)}catch(e){}},4000);
 </script>
 </body>
