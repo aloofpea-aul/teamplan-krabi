@@ -113,3 +113,14 @@ body.fs .cal .d.d2{min-height:calc((100vh - 110px)/6)}body.fs .eo{font-size:15px
 #sideDrawer .sdw{position:absolute;background:#fff;overflow:auto;padding:14px;box-shadow:0 0 24px rgba(0,0,0,.2)}
 @media(min-width:700px){#sideDrawer .sdw{right:0;top:0;bottom:0;width:380px;border-radius:16px 0 0 16px}}
 @media(max-width:699px){#sideDrawer .sdw{left:0;right:0;bottom:0;max-height:82vh;border-radius:18px 18px 0 0}}
+
+.qh{font-size:12.5px;color:var(--mute);margin:8px 2px 2px}.qh.cur{color:var(--pea);font-weight:700}
+.qv{display:flex;flex-direction:column;gap:2px}.qr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:14px}
+.qr i{font-style:normal;color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.qr b{width:44px}.qr span{flex:1;color:#4b5563;font-size:13px}.qr em{font-style:normal}.qr.now{background:#fdf4ff;outline:2px solid var(--pea)}.qr.now span{color:var(--pea);font-weight:700}
+.qr.ok span{color:#15803d}.qr.zero{opacity:.4}.qr.me b{text-decoration:underline}
+.pkbox{border:2px solid #eab308;background:#fefce8;border-radius:12px;padding:10px 12px;margin-top:10px}
+.pkn{background:#e5e7eb;border-radius:999px;padding:1px 10px;font-weight:700}.pkn.ok{background:#16a34a;color:#fff}
+.pkr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #fde68a;font-size:14px}.pkr b{white-space:nowrap}
+.tstrip .ico{font-size:22px}.tstrip.okk{border-color:#86efac;background:#f0fdf4}
+.la .bk2{margin-top:0}

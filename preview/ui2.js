@@ -170,40 +170,55 @@ function vCalFS(){const days=monthDays(CM);const[y,m]=CM.split('-').map(Number);
    <button class="btn ${CF.hl?'pri':''}" onclick="CF.hl=!CF.hl;render()">⚡ กบ.06</button><span class="fsl">${UNITS.map(u=>`<i style="background:${u.c}"></i>${u.id}.`).join(' ')}</span><button class="btn pri" onclick="fsToggle(false)">✕ ออกจากเต็มจอ</button></div>${calGrid(CM,cell)}`}
 const _vCal=vCal;vCal=function(){if(FS)return vCalFS();_vCal()};
 
-// ================= เลือกวัน (แบบใหม่) =================
+// ================= เลือกวัน (แบบใหม่: ปฏิทินซ้าย + แผงคิว/ยืนยันด้านขวา) =================
+function bkCtx(){const c=CFG();const ym=S.active;const done=c.status!=='open';const cu=done?'':curUnit();const adm=ADM&&isCo();
+  const canPick=rank()>=2;const myTurn=!done&&cu===ME&&canPick&&(ME===S.me.unit||isCo());
+  return {c,ym,done,cu,adm,canPick,myTurn,quota:QT(c,ME),nP:PICK.filter(p=>!p.hlOnly).length,log:LOG(),hlLeft:(c.hlQuota[ME]||0)-hlUsed(ME,ym)-PICK.filter(p=>p.hl||p.hlOnly).length}}
+function bkStatus(x){const{c,done,cu,adm,myTurn,quota,nP,canPick}=x;const[y,m]=x.ym.split('-').map(Number);
+  if(c.status==='published')return `<div class="bk2 info">📢 ประกาศแผนเดือน${TM[m-1]}แล้ว</div>`;
+  if(done)return `<div class="bk2 info">✅ ทุกหน่วยเลือกครบแล้ว<div style="font-size:13.5px;margin-top:4px">ต้องการสลับ/ย้ายวัน กด <a href="#" onclick="hlPick();return false">🔁 ขอเปลี่ยนแผน</a></div></div>`;
+  if(adm)return `<div class="bk2 adm">👑 โหมดลงแทน<div style="font-size:13.5px">แตะวันว่างเพื่อลงให้ <b style="color:${U[ME].c}">${U[ME].name}</b> · ไม่ใช้คิว</div></div>`;
+  if(myTurn)return `<div class="bk2 me"><div class="big">✋ ถึงคิว ${ME}. แล้ว</div><div>เลือกวันดับไฟ <b>${quota} วัน</b> · รอบที่ ${c.turn.round}/${c.rounds}</div>
+    <ol class="how"><li class="${nP?'ok':''}">แตะวัน <span class="g">สีเขียว</span></li><li class="${nP?'ok':''}">กรอกชื่องาน</li><li class="${nP===quota?'':''}">กด <b>ยืนยัน</b></li></ol></div>`;
+  const ro=RO(c);const ahead=ro.indexOf(S.me.unit)-c.turn.idx;
+  return `<div class="bk2 wait">⏳ <b style="color:${U[cu].c}">${U[cu].name}</b> กำลังเลือก<div style="font-size:13.5px;margin-top:2px">${!canPick?'คุณมีสิทธิ์ดูอย่างเดียว':ahead>0?`อีก ${ahead} หน่วยถึงคิว ${S.me.unit}.`:ahead<0?`${S.me.unit}. เลือกรอบนี้แล้ว`:''} · รอบที่ ${c.turn.round}/${c.rounds}</div></div>`}
+function bkQueue(x,vertical){const{c,done,log}=x;const[y,m]=x.ym.split('-').map(Number);let h='';
+  for(let r=1;r<=c.rounds;r++){const ord=(!done&&c.turn.round===r)?RO(c):c.order;const cur=!done&&c.turn.round===r;
+    if(!vertical&&!cur&&!(done&&r===c.rounds))continue;
+    h+=`<div class="qh ${cur?'cur':''}">รอบที่ ${r}${cur?' · ตอนนี้':r<c.turn.round||done?' · เสร็จแล้ว':''}</div><div class="${vertical?'qv':'qs'}">${ord.map((id,i)=>{const lg=log.find(l=>l.unit===id&&l.round===r);const now=cur&&c.turn.idx===i;const zero=QT(c,id)<=0;
+      const st=lg?lg.dates.map(d=>+d.slice(8)).join(', ')+' '+TMS[m-1]:now?'กำลังเลือก':zero?'ข้าม (0 วัน)':`รอ · ${QT(c,id)} วัน`;
+      return vertical?`<div class="qr ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><b>${id}.</b><span>${st}</span>${i<FIXED?'<em>🔒</em>':''}</div>`
+        :`<div class="qi ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><span>${id}.</span>${lg?`<small>${lg.dates.map(d=>+d.slice(8)).join(',')}</small>`:now?'<small>กำลังเลือก</small>':''}</div>${i<ord.length-1?'<b class="ar">›</b>':''}`}).join('')}</div>`}
+  return h}
+function bkPicks(x){const{myTurn,adm,quota,nP}=x;if(!myTurn||adm)return '';
+  return `<div class="pkbox"><div class="row"><b>วันที่คุณเลือก</b><span class="sp"></span><span class="pkn ${nP===quota?'ok':''}">${nP}/${quota}</span></div>
+   ${PICK.length?PICK.map((p,i)=>`<div class="pkr"><b>${sd(p.date)}</b><span class="sp">${p.hlOnly?'⚡ กบ.06 ช่วยงาน':esc(p.title)}${p.hl?' ⚡':''}</span><button class="btn ghost" onclick="PICK.splice(${i},1);vBook2()">✕</button></div>`).join(''):'<div class="note" style="padding:6px 0">ยังไม่ได้เลือก — แตะวันสีเขียวในปฏิทิน</div>'}
+   <button class="btn ok big2" style="width:100%;justify-content:center;margin-top:8px" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน → ส่งคิวถัดไป</button>
+   <div style="text-align:center;margin-top:6px"><a href="#" class="note" onclick="yieldTurn();return false">ยังไม่พร้อม? ยกคิวให้หน่วยถัดไป</a></div></div>`}
+function bkSide(x){const{c}=x;return `${bkStatus(x)}${bkPicks(x)}${admCard()}
+  <div class="sph"><b>คิวเลือกวัน</b>${c.deadline?`<span class="note"> · ปิดรับ ${sd(c.deadline)}</span>`:''}</div>${bkQueue(x,true)}
+  <div class="note" style="margin-top:8px">⚡ สิทธิ์ กบ.06 ของ ${ME}. เหลือ ${Math.max(0,x.hlLeft)}/${c.hlQuota[ME]||0} วัน · 🔒 = ผกส./ผปบ. เลือกก่อนเสมอ</div>`}
+function openBkSide(){const x=bkCtx();const el=document.getElementById('sideDrawer');el.innerHTML=`<div class="sdw"><div class="row"><b style="font-size:17px">คิวเลือกวัน · ${mName(x.ym)}</b><span class="sp"></span><button class="btn ghost" onclick="closeSide()">✕</button></div>${bkSide(x)}</div>`;el.classList.add('on')}
 function vBook2(){const v=document.getElementById('view');const c=S.active&&CFG();
   if(!c||c.status==='setup')return _vB();
-  const ym=S.active;const[y,m]=ym.split('-').map(Number);const done=c.status!=='open';const cu=done?'':curUnit();const adm=ADM&&isCo();
-  const canPick=rank()>=2;const myTurn=!done&&cu===ME&&canPick&&(ME===S.me.unit||isCo());const quota=QT(c,ME);const log=LOG();
-  const nP=PICK.filter(p=>!p.hlOnly).length;const ro=done?c.order:RO(c);
-  const myPos=ro.indexOf(ME),ahead=done?0:Math.max(0,myPos-c.turn.idx);
-  // คิวรอบปัจจุบันแบบย่อ
-  const strip=r=>{const ord=(!done&&c.turn.round===r)?RO(c):c.order;return `<div class="qs">${ord.map((id,i)=>{const lg=log.find(l=>l.unit===id&&l.round===r);const now=!done&&c.turn.round===r&&c.turn.idx===i;const zero=QT(c,id)<=0;
-    return `<div class="qi ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}" title="${U[id].name}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><span>${id}.</span>${lg?`<small>${lg.dates.map(x=>+x.slice(8)).join(',')}</small>`:now?'<small>กำลังเลือก</small>':zero?'<small>ข้าม</small>':''}</div>${i<ord.length-1?'<b class="ar">›</b>':''}`}).join('')}</div>`};
-  const r0=done?c.rounds:Math.min(c.turn.round,c.rounds);
-  let top;
-  if(c.status==='published')top=`<div class="bk2 info">📢 ประกาศแผนเดือน${TM[m-1]}แล้ว</div>`;
-  else if(done)top=`<div class="bk2 info">✅ ทุกหน่วยเลือกครบแล้ว<div>ต้องการสลับ/ย้ายวัน กด <a href="#" onclick="hlPick();return false">🔁 ขอเปลี่ยนแผน</a></div></div>`;
-  else if(adm)top=`<div class="bk2 adm">👑 โหมดลงแทน — แตะวันว่างในปฏิทินเพื่อลงให้ <b style="color:${U[ME].c}">${U[ME].name}</b></div>`;
-  else if(myTurn)top=`<div class="bk2 me"><div class="big">✋ ถึงคิว ${ME}. แล้ว</div><div>เลือกวันดับไฟ <b>${quota} วัน</b> (รอบที่ ${c.turn.round}/${c.rounds})</div>
-     <ol class="how"><li class="${nP?'ok':''}">แตะวัน <span class="g">สีเขียว</span> ในปฏิทิน</li><li class="${nP?'ok':''}">กรอกชื่องาน</li><li>กด <b>ยืนยัน</b> ด้านล่าง</li></ol></div>`;
-  else top=`<div class="bk2 wait">⏳ ตอนนี้ <b style="color:${U[cu].c}">${U[cu].name}</b> กำลังเลือก${myPos>=0&&canPick?` · <b>${S.me.unit}.</b> ${ahead>0?`อีก ${ahead} หน่วยถึงคิวคุณ`:'ผ่านรอบนี้แล้ว'}`:''}${canPick?'':'<div>คุณมีสิทธิ์ดูอย่างเดียว</div>'}</div>`;
-  const hlLeft=(c.hlQuota[ME]||0)-hlUsed(ME,ym);
+  if(!document.getElementById('sideDrawer'))document.body.insertAdjacentHTML('beforeend','<div id="sideDrawer" onclick="if(event.target===this)closeSide()"></div>');
+  const x=bkCtx();const{ym,done,adm,myTurn,quota,nP}=x;const pc=big();const mob=innerWidth<700;
   const cell=d=>{const why=lockReason(d,c);const pk=PICK.find(p=>p.date===d);const o=evOn(d).filter(e=>e.type==='O');const H=evOn(d).find(e=>e.type==='H');const L=evOn(d).filter(e=>e.type==='L');
     const avail=!why&&(myTurn||adm)&&!done;const w=[0,6].includes(dow(d));
     return `<div class="d bd ${pk?'pk':avail?'av2':''} ${w?'we':''} ${H?'hol':''} ${d===TODAY?'today':''}" onclick="dayClick('${d}')"><div class="num">${+d.slice(8)}</div>
       ${pk?`<div class="pkt">${pk.hlOnly?'⚡ กบ.06':'✓ '+esc(pk.title)}</div>`:''}
       ${o.map(e=>`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b><span class="bt2"> ${esc(e.title)}</span></div>`).join('')}
-      ${H?`<div class="eh">${esc(H.title)}</div>`:''}${L.length?`<div class="el">⚡${L.map(x=>esc(x.title)).join(',')}</div>`:''}
+      ${H?`<div class="eh">${mob?'หยุด':esc(H.title)}</div>`:''}${L.length?`<div class="el">⚡${mob?'06':L.map(z=>esc(z.title)).join(',')}</div>`:''}
       ${avail&&!pk?'<div class="plus">+</div>':''}${!pk&&!o.length&&!H&&why&&why!=='เสาร์-อาทิตย์'?`<div class="lk2">🔒 ${esc(why)}</div>`:''}</div>`};
-  v.innerHTML=`<div class="card bk2c"><div class="row"><b style="font-size:16px">เลือกวันดับไฟ · ${TM[m-1]} ${y+543}</b><span class="sp"></span>${c.deadline?`<span class="note">ปิดรับ ${sd(c.deadline)}</span>`:''}<button class="btn" onclick="reload().catch(e=>toast(e.message))">🔄</button></div>
-     ${top}<div class="note" style="margin:8px 0 2px">คิวรอบที่ ${r0}/${c.rounds} ${c.rounds>1?`<a href="#" onclick="this.parentNode.nextElementSibling.nextElementSibling.classList.toggle('on');return false">ดูทุกรอบ ▾</a>`:''}</div>${strip(r0)}
-     <div class="allr">${Array.from({length:c.rounds},(_,i)=>i+1).filter(r=>r!==r0).map(r=>`<div class="note">รอบที่ ${r}</div>${strip(r)}`).join('')}</div></div>
-   ${admCard()}
-   <div class="lg2" style="margin:2px 4px 8px"><span><i class="sd" style="background:#22c55e"></i>เลือกได้</span><span><i class="sd" style="background:#facc15"></i>ที่คุณเลือก</span><span>🔒 ล็อก</span><span>⚡ กบ.06 เหลือ ${Math.max(0,hlLeft)}/${c.hlQuota[ME]||0}</span><span class="sp"></span><button class="fsb" onclick="CM='${ym}';TAB='cal';fsToggle(true)">⛶ เต็มจอ</button></div>
-   ${calGrid(ym,cell)}
+  const head=`<div class="card" style="padding:10px 12px"><div class="row"><b style="font-size:17px">✋ เลือกวันดับไฟ · ${mName(ym)}</b><span class="sp"></span>${mob?'':`<button class="fsb" onclick="CM='${ym}';fsToggle(true)">⛶ เต็มจอ</button>`}<button class="btn" onclick="reload().catch(e=>toast(e.message))">🔄</button></div>
+    <div class="lg2"><span><i class="sd" style="background:#22c55e"></i>เลือกได้</span><span><i class="sd" style="background:#facc15"></i>ที่คุณเลือก</span><span>🔒 ล็อก</span><span>ป้ายสี = หน่วยที่จองแล้ว</span></div></div>`;
+  if(pc){v.innerHTML=`<div class="lay"><div class="lm">${head}${calGrid(ym,cell)}</div><aside class="la">${bkSide(x)}</aside></div>`;return}
+  // ไอแพดแนวตั้ง/มือถือ: แถบสถานะ 1 บรรทัด + คิวแนวนอน + แถบยืนยันติดล่าง
+  const cu=x.cu;const st=c.status==='published'?['📢','ประกาศแผนแล้ว','']:done?['✅','ทุกหน่วยเลือกครบแล้ว','ขอเปลี่ยนแผนได้']:adm?['👑','โหมดลงแทน',U[ME].name]:myTurn?['✋',`ถึงคิว ${ME}. แล้ว`,`เลือก ${quota} วัน · รอบ ${c.turn.round}/${c.rounds}`]:['⏳',`${cu}. กำลังเลือก`,`รอบ ${c.turn.round}/${c.rounds}`];
+  v.innerHTML=`<button class="tstrip ${myTurn?'hot':''} ${done?'okk':''}" onclick="openBkSide()"><span class="ico">${st[0]}</span><span class="sp"><b>${st[1]}</b><small>${st[2]}</small></span><em>คิว ›</em></button>
+   ${isCo()?admCard():''}${head}${done?'':`<div class="card" style="padding:6px 10px">${bkQueue(x,false)}</div>`}${calGrid(ym,cell)}
    ${myTurn&&!adm?`<div class="bbar"><div class="pks">${PICK.length?PICK.map((p,i)=>`<span class="pkc">${sd(p.date)} · ${p.hlOnly?'⚡กบ.06':esc(p.title)}<button onclick="PICK.splice(${i},1);vBook2()">✕</button></span>`).join(''):'<span class="note">ยังไม่ได้เลือก — แตะวันสีเขียว</span>'}</div>
-     <div class="row"><a href="#" class="note" onclick="yieldTurn();return false">ยกคิวให้หน่วยถัดไป</a><span class="sp"></span><button class="btn ok big2" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน → ส่งคิวถัดไป</button></div></div>`:''}`;
+     <div class="row"><a href="#" class="note" onclick="yieldTurn();return false">ยกคิว</a><span class="sp"></span><button class="btn ok big2" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน →</button></div></div>`:''}`;
 }
 const _vB=vBook;vBook=function(){if(TAB==='book'&&S.active&&CFG()&&CFG().status!=='setup')return vBook2();return _vB()};
 // แผ่นกรอกงาน: ทีมเป็นปุ่มกด ไม่ต้องเลื่อนเลือก

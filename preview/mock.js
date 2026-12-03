@@ -10,6 +10,7 @@
   let who='user';try{who=localStorage.getItem('demo_role')||'user'}catch(e){}
   window.DEMO_ROLE=who;
   const ST=JSON.parse(JSON.stringify(window.MOCK));Object.assign(ST.me,WHO[who]);if(who!=='admin'){delete ST.users;delete ST.quota}
+  ST.events.push({id:'h270101',start:'2027-01-01',end:'2027-01-01',type:'H',unit:'',title:'วันขึ้นปีใหม่',crew:'',hl:false,photos:[],src:'admin',ofOut:''});
   const real=window.fetch.bind(window);
   window.fetch=async(url,opt)=>{
     if(!String(url).includes('script.google.com'))return real(url,opt);
