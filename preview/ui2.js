@@ -210,7 +210,7 @@ function vBook2(){const v=document.getElementById('view');const c=S.active&&CFG(
       ${o.map(e=>`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b><span class="bt2"> ${esc(e.title)}</span></div>`).join('')}
       ${H?`<div class="eh">${mob?'หยุด':esc(H.title)}</div>`:''}${L.length?`<div class="el">⚡${mob?'06':L.map(z=>esc(z.title)).join(',')}</div>`:''}
       ${avail&&!pk?'<div class="plus">+</div>':''}${!pk&&!o.length&&!H&&why&&why!=='เสาร์-อาทิตย์'?`<div class="lk2">🔒 ${esc(why)}</div>`:''}</div>`};
-  const head=`<div class="card" style="padding:10px 12px"><div class="row"><b style="font-size:17px">✋ เลือกวันดับไฟ · ${mName(ym)}</b><span class="sp"></span>${mob?'':`<button class="fsb" onclick="CM='${ym}';fsToggle(true)">⛶ เต็มจอ</button>`}<button class="btn" onclick="reload().catch(e=>toast(e.message))">🔄</button></div>
+  const head=`<div class="card" style="padding:10px 12px"><div class="row"><b style="font-size:17px">✋ เลือกวันดับไฟ · ${mName(ym)}</b><span class="sp"></span>${mob||FS?'':`<button class="fsb" onclick="CM='${ym}';fsToggle(true)">⛶ เต็มจอ</button>`}<button class="btn" onclick="reload().catch(e=>toast(e.message))">🔄</button></div>
     <div class="lg2"><span><i class="sd" style="background:#22c55e"></i>เลือกได้</span><span><i class="sd" style="background:#facc15"></i>ที่คุณเลือก</span><span>🔒 ล็อก</span><span>ป้ายสี = หน่วยที่จองแล้ว</span></div></div>`;
   if(pc){v.innerHTML=`<div class="lay"><div class="lm">${head}${calGrid(ym,cell)}</div><aside class="la">${bkSide(x)}</aside></div>`;return}
   // ไอแพดแนวตั้ง/มือถือ: แถบสถานะ 1 บรรทัด + คิวแนวนอน + แถบยืนยันติดล่าง
