@@ -19,6 +19,15 @@
     else if(a==='fileDel')ST.files=ST.files.filter(f=>f.id!==b.id);
     else if(a==='skipSet'){let s=(ST.skips[b.evId]||[]).filter(x=>x!==b.unit);if(b.skip)s.push(b.unit);ST.skips[b.evId]=s}
     else if(a==='hlPeer'){const q=ST.hlReqs.find(x=>x.id===b.id);if(q){q.st=b.ok?'wait_admin':'rejected';q.okBy=ST.me.name}}
+    else if(a==='addEvent'){ST.events.push(Object.assign({id:'e'+o()+Math.random().toString(36).slice(2,6),crew:'',hl:false,photos:[],src:'admin',ofOut:''},b.ev))}
+    else if(a==='delEvent'){ST.events=ST.events.filter(e=>e.id!==b.id)}
+    else if(a==='adminPick'||a==='pick'){const items=a==='pick'?b.items:[b.item];
+      items.forEach(it=>{if(it.hlOnly)ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'L',unit:'',title:'ช่วยงาน '+b.unit+'.',crew:'',hl:false,photos:[],src:'round',ofOut:''});
+        else ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'O',unit:b.unit,title:it.title||'(ยังไม่ระบุงาน)',crew:it.crew||'',hl:!!it.hl,photos:[],src:'round',ofOut:''})});
+      if(a==='pick'){const c=ST.rounds[ST.active];ST.picks.push({month:ST.active,round:c.turn.round,unit:b.unit,dates:items.filter(i=>!i.hlOnly).map(i=>i.date),by:ST.me.lineId,at:''});
+        const ro=c.ro||c.order;const q=id=>{const v=c.perRound[id];return v===undefined||v===null||v===''?1:+v};let j=c.turn.idx+1;while(j<ro.length&&q(ro[j])<=0)j++;
+        if(j>=ro.length){c.turn={round:c.turn.round+1,idx:0};while(c.turn.idx<ro.length&&q(ro[c.turn.idx])<=0)c.turn.idx++;if(c.turn.round>c.rounds)c.status='swap'}else c.turn.idx=j}}
+    else if(a==='yield'){const c=ST.rounds[ST.active];const ro=[...(c.ro||c.order)];const i=c.turn.idx;[ro[i],ro[i+1]]=[ro[i+1],ro[i]];c.ro=ro}
     else setTimeout(()=>window.toast&&toast('🧪 ตัวอย่าง: ปุ่มนี้ไม่ได้บันทึกจริง',3000),400);
     await new Promise(z=>setTimeout(z,300));
     return new Response(JSON.stringify(r),{headers:{'Content-Type':'application/json'}});

@@ -64,3 +64,36 @@ details.mini summary{cursor:pointer;color:#4b5563;font-size:14px;list-style:none
 
 .cal{grid-template-columns:minmax(0,.6fr) repeat(5,minmax(0,1fr)) minmax(0,.6fr)}.cal .d{min-width:0}
 @media(max-width:700px){.cal{grid-template-columns:repeat(7,minmax(0,1fr))}.tdc .td .btn{padding:7px 10px;font-size:13.5px}}
+/* วันหยุด */
+.hbn{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:8px 10px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 14px;margin-top:6px}
+.hr2{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:14px}.hr2 b{color:#b91c1c;min-width:110px}
+.hadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}.hadd input{border:1px solid var(--line);border-radius:8px;padding:6px 8px}.hadd #hT{flex:1;min-width:180px}
+/* เต็มจอ */
+.fsb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+body.fs header,body.fs nav.bottom,body.fs .demo,body.fs #oaBar{display:none!important}
+body.fs main{padding:0!important;height:100vh!important}body.fs .wrap{max-width:none!important;padding:8px 10px!important}
+body.fs .cal .d.d2{min-height:calc((100vh - 110px)/6)}body.fs .eo{font-size:15px;padding:3px 7px}body.fs .eh,body.fs .em,body.fs .el{font-size:14px}body.fs .cal .num{font-size:16px}
+.fsbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.fsbar b{font-size:20px}
+.fsl{font-size:13px;color:var(--mute)}.fsl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px;vertical-align:-1px}
+/* เลือกวัน */
+.bk2{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px}
+.bk2.me{background:#7a1a6e;color:#fff}.bk2.me .big{font-size:20px;font-weight:700;margin-bottom:2px}
+.bk2.wait{background:#f3f4f6;color:#374151}.bk2.info{background:#ecfdf5;color:#065f46}.bk2.info a{color:#065f46}.bk2.adm{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}
+.how{margin:8px 0 0;padding-left:20px;font-size:14px;opacity:.95}.how li.ok{text-decoration:line-through;opacity:.6}.how .g{background:#22c55e;color:#fff;border-radius:4px;padding:0 5px}
+.qs{display:flex;align-items:center;gap:2px;overflow-x:auto;padding:4px 0}.qs .ar{color:#cbd5e1}
+.qi{display:flex;flex-direction:column;align-items:center;min-width:46px;font-size:12.5px;padding:3px 2px;border-radius:10px}
+.qi i{font-style:normal;color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.qi small{font-size:10.5px;color:var(--mute)}.qi.now{background:#fdf4ff;outline:2px solid var(--pea)}.qi.now small{color:var(--pea);font-weight:700}
+.qi.ok{opacity:.65}.qi.zero{opacity:.35}.qi.me span{font-weight:800;text-decoration:underline}
+.allr{display:none}.allr.on{display:block}
+.cal .d.bd{min-height:74px}.d.av2{background:#ecfdf5!important;cursor:pointer;outline:1.5px solid #86efac;outline-offset:-2px}
+.d.pk{background:#fef9c3!important;outline:2px solid #eab308;outline-offset:-2px}
+.plus{font-size:22px;color:#16a34a;text-align:center;line-height:1;margin-top:4px}
+.pkt{font-size:12px;color:#854d0e;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk2{font-size:10.5px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbar{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--pea);border-radius:14px 14px 0 0;padding:10px 12px;margin-top:10px;box-shadow:0 -4px 12px rgba(0,0,0,.08);z-index:5}
+.pks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pkc{background:#fef9c3;border:1px solid #eab308;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px}.pkc button{border:0;background:none;cursor:pointer;color:#a16207}
+.big2{padding:10px 16px;font-size:15px;font-weight:700}
+.crw{display:flex;flex-wrap:wrap;gap:6px}.crw button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}.crw button.on{background:var(--pea);color:#fff;border-color:var(--pea)}
+@media(max-width:700px){.bt2{display:none}.cal .d.bd{min-height:60px}.lk2{display:none}}

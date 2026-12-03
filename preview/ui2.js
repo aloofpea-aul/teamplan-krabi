@@ -119,3 +119,80 @@ function renderNav(){
   document.getElementById('nav').innerHTML=tabs.map(([k,i,t])=>`<button class="${TAB===k?'on':''}" onclick="go('${k}')"><span class="ic">${i}</span>${t}${k==='cal'&&n?`<em class="dot">${n}</em>`:''}</button>`).join('');
 }
 function render(){if(!S||S.me.status!=='approved')return;renderNav();oaBar();({cal:vCal,up:vUp,book:vBook,rpt:vRpt,set:vSet,ana:vAna,hlp:vHlp})[TAB]()}
+
+// ================= วันหยุด PEA =================
+const PEA_HOL={2570:[['2027-01-01','วันขึ้นปีใหม่'],['2027-02-22','ชดเชยวันมาฆบูชา'],['2027-04-06','วันจักรี'],['2027-04-13','วันสงกรานต์'],['2027-04-14','วันสงกรานต์'],['2027-04-15','วันสงกรานต์'],['2027-05-03','ชดเชยวันแรงงานแห่งชาติ'],['2027-05-04','วันฉัตรมงคล'],['2027-05-20','วันวิสาขบูชา'],['2027-06-03','วันเฉลิมฯ พระราชินี'],['2027-07-19','ชดเชยวันอาสาฬหบูชา'],['2027-07-28','วันเฉลิมฯ ร.10'],['2027-08-12','วันแม่แห่งชาติ'],['2027-10-13','วันนวมินทรมหาราช'],['2027-10-25','ชดเชยวันปิยมหาราช'],['2027-12-06','ชดเชยวันพ่อแห่งชาติ'],['2027-12-10','วันรัฐธรรมนูญ'],['2027-12-31','วันสิ้นปี']]};
+let HY=2570;
+function holCard(){if(!isPlanner())return '';const y=HY,g=y-543;const hs=EV.filter(e=>e.type==='H'&&e.start.startsWith(String(g))).sort((a,b)=>a.start<b.start?-1:1);
+  const miss=(PEA_HOL[y]||[]).filter(([d])=>!hs.some(e=>e.start<=d&&e.end>=d));
+  return `<div class="card" id="holCard"><div class="row"><b>🔴 วันหยุด PEA</b><button class="btn" onclick="HY--;vSet()">‹</button><b>ปี ${y}</b><button class="btn" onclick="HY++;vSet()">›</button><span class="sp"></span><span class="note">${hs.length} วัน · ล็อกไม่ให้เลือกวันดับไฟอัตโนมัติ</span></div>
+  ${miss.length?`<div class="hbn">มีวันหยุดตามประกาศปี ${y} ที่ยังไม่อยู่ในระบบ ${miss.length} วัน <button class="btn pri" onclick="holImport(${y})">⬇ นำเข้าทั้งหมด</button></div>`:''}
+  <div class="hl2">${hs.map(e=>`<div class="hr2"><b>${sd(e.start)}${e.end!==e.start?' – '+sd(e.end):''}</b><span class="sp">${esc(e.title)}</span><button class="btn ghost" title="ลบ" onclick="delEv('${e.id}')">🗑</button></div>`).join('')||'<div class="note" style="padding:8px">ยังไม่มีวันหยุดของปีนี้</div>'}</div>
+  <div class="hadd"><input type="date" id="hS" value="${g}-01-01"><span class="note">ถึง</span><input type="date" id="hE"><input id="hT" placeholder="ชื่อวันหยุด เช่น วันหยุดพิเศษ (มติ ครม.)"><button class="btn ok" onclick="holAdd()">+ เพิ่มวันหยุด</button></div>
+  <p class="note">เพิ่มวันหยุดพิเศษได้ตลอด ทั้งที่นี่และในปฏิทิน (แตะวัน → + วันหยุด) · ถ้ามีหน่วยเลือกวันนั้นไว้แล้ว ระบบจะไม่ลบงานเดิม ให้ใช้ขอเปลี่ยนแผน</p></div>`}
+async function holImport(y){const miss=(PEA_HOL[y]||[]).filter(([d])=>!EV.some(e=>e.type==='H'&&e.start<=d&&e.end>=d));if(!miss.length)return;
+  toast('กำลังนำเข้า '+miss.length+' วัน…',3000);
+  for(const [d,t] of miss){try{await api('addEvent',{ev:{start:d,end:d,type:'H',title:t,unit:''}})}catch(e){toast('⚠ '+d+' '+e.message,4000)}}
+  await reload(true);toast('นำเข้าวันหยุดปี '+y+' แล้ว '+miss.length+' วัน')}
+async function holAdd(){const s=document.getElementById('hS').value,e=document.getElementById('hE').value||s,t=document.getElementById('hT').value.trim();
+  if(!s||!t)return toast('ใส่วันที่และชื่อวันหยุด');await act('addEvent',{ev:{start:s,end:e<s?s:e,type:'H',title:t,unit:''}},'เพิ่มวันหยุดแล้ว')}
+const _vSet=vSet;vSet=function(){_vSet();const v=document.getElementById('view');const h=holCard();if(h){const c=v.querySelectorAll(':scope>.card,:scope>.grid2');const after=c[1]||c[0];after?after.insertAdjacentHTML('afterend',h):v.insertAdjacentHTML('beforeend',h)}};
+
+// ================= ปฏิทินเต็มจอ =================
+let FS=false;
+function fsToggle(on){FS=on===undefined?!FS:on;document.body.classList.toggle('fs',FS);
+  try{if(FS&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!FS&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  render()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&FS){FS=false;document.body.classList.remove('fs');render()}});
+document.addEventListener('keydown',e=>{if(FS&&e.key==='ArrowLeft'){CM=prevMonth(CM);render()}if(FS&&e.key==='ArrowRight'){CM=nextMonth(CM);render()}});
+function vCalFS(){const days=monthDays(CM);const[y,m]=CM.split('-').map(Number);
+  const cell=d=>{const ev=evOn(d).filter(e=>'OHTM'.includes(e.type)||(e.type==='L'&&CF.hl)).sort((a,b)=>rk[a.type]-rk[b.type]);const w=[0,6].includes(dow(d));
+    return `<div class="d d2 ${w?'we':''} ${ev.some(e=>e.type==='H')?'hol':''} ${d===TODAY?'today':''}" onclick="dayClick('${d}')"><div class="num">${+d.slice(8)}</div>${ev.map(e=>
+      e.type==='O'?`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b> ${esc(e.title)}${e.hl?' ⚡':''}</div>`:e.type==='H'?`<div class="eh">${esc(e.title)}</div>`:e.type==='L'?`<div class="el">⚡ ${esc(e.title)}</div>`:`<div class="em">${e.type==='T'?'🎓':'🗓'} ${esc(e.title)}</div>`).join('')}</div>`};
+  document.getElementById('view').innerHTML=`<div class="fsbar"><button class="btn" onclick="CM=prevMonth(CM);render()">‹</button><b>แผนงานระดมทีม กฟจ.กระบี่ · ${TM[m-1]} ${y+543}</b><button class="btn" onclick="CM=nextMonth(CM);render()">›</button><span class="sp"></span>
+   <button class="btn ${CF.hl?'pri':''}" onclick="CF.hl=!CF.hl;render()">⚡ กบ.06</button><span class="fsl">${UNITS.map(u=>`<i style="background:${u.c}"></i>${u.id}.`).join(' ')}</span><button class="btn pri" onclick="fsToggle(false)">✕ ออกจากเต็มจอ</button></div>${calGrid(CM,cell)}`}
+const _vCal=vCal;vCal=function(){if(FS)return vCalFS();_vCal();const n=document.querySelector('#view .monthnav, #view .card .row');
+  const card=[...document.querySelectorAll('#view .card')].find(c=>c.querySelector('.chips'));if(card)card.querySelector('.chips').insertAdjacentHTML('beforeend',`<button class="fsb" onclick="fsToggle(true)">⛶ เต็มจอ</button>`)};
+
+// ================= เลือกวัน (แบบใหม่) =================
+function vBook2(){const v=document.getElementById('view');const c=S.active&&CFG();
+  if(!c||c.status==='setup')return _vB();
+  const ym=S.active;const[y,m]=ym.split('-').map(Number);const done=c.status!=='open';const cu=done?'':curUnit();const adm=ADM&&isCo();
+  const canPick=rank()>=2;const myTurn=!done&&cu===ME&&canPick&&(ME===S.me.unit||isCo());const quota=QT(c,ME);const log=LOG();
+  const nP=PICK.filter(p=>!p.hlOnly).length;const ro=done?c.order:RO(c);
+  const myPos=ro.indexOf(ME),ahead=done?0:Math.max(0,myPos-c.turn.idx);
+  // คิวรอบปัจจุบันแบบย่อ
+  const strip=r=>{const ord=(!done&&c.turn.round===r)?RO(c):c.order;return `<div class="qs">${ord.map((id,i)=>{const lg=log.find(l=>l.unit===id&&l.round===r);const now=!done&&c.turn.round===r&&c.turn.idx===i;const zero=QT(c,id)<=0;
+    return `<div class="qi ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}" title="${U[id].name}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><span>${id}.</span>${lg?`<small>${lg.dates.map(x=>+x.slice(8)).join(',')}</small>`:now?'<small>กำลังเลือก</small>':zero?'<small>ข้าม</small>':''}</div>${i<ord.length-1?'<b class="ar">›</b>':''}`}).join('')}</div>`};
+  const r0=done?c.rounds:Math.min(c.turn.round,c.rounds);
+  let top;
+  if(c.status==='published')top=`<div class="bk2 info">📢 ประกาศแผนเดือน${TM[m-1]}แล้ว</div>`;
+  else if(done)top=`<div class="bk2 info">✅ ทุกหน่วยเลือกครบแล้ว<div>ต้องการสลับ/ย้ายวัน กด <a href="#" onclick="hlPick();return false">🔁 ขอเปลี่ยนแผน</a></div></div>`;
+  else if(adm)top=`<div class="bk2 adm">👑 โหมดลงแทน — แตะวันว่างในปฏิทินเพื่อลงให้ <b style="color:${U[ME].c}">${U[ME].name}</b></div>`;
+  else if(myTurn)top=`<div class="bk2 me"><div class="big">✋ ถึงคิว ${ME}. แล้ว</div><div>เลือกวันดับไฟ <b>${quota} วัน</b> (รอบที่ ${c.turn.round}/${c.rounds})</div>
+     <ol class="how"><li class="${nP?'ok':''}">แตะวัน <span class="g">สีเขียว</span> ในปฏิทิน</li><li class="${nP?'ok':''}">กรอกชื่องาน</li><li>กด <b>ยืนยัน</b> ด้านล่าง</li></ol></div>`;
+  else top=`<div class="bk2 wait">⏳ ตอนนี้ <b style="color:${U[cu].c}">${U[cu].name}</b> กำลังเลือก${myPos>=0&&canPick?` · <b>${S.me.unit}.</b> ${ahead>0?`อีก ${ahead} หน่วยถึงคิวคุณ`:'ผ่านรอบนี้แล้ว'}`:''}${canPick?'':'<div>คุณมีสิทธิ์ดูอย่างเดียว</div>'}</div>`;
+  const hlLeft=(c.hlQuota[ME]||0)-hlUsed(ME,ym);
+  const cell=d=>{const why=lockReason(d,c);const pk=PICK.find(p=>p.date===d);const o=evOn(d).filter(e=>e.type==='O');const H=evOn(d).find(e=>e.type==='H');const L=evOn(d).filter(e=>e.type==='L');
+    const avail=!why&&(myTurn||adm)&&!done;const w=[0,6].includes(dow(d));
+    return `<div class="d bd ${pk?'pk':avail?'av2':''} ${w?'we':''} ${H?'hol':''} ${d===TODAY?'today':''}" onclick="dayClick('${d}')"><div class="num">${+d.slice(8)}</div>
+      ${pk?`<div class="pkt">${pk.hlOnly?'⚡ กบ.06':'✓ '+esc(pk.title)}</div>`:''}
+      ${o.map(e=>`<div class="eo" style="background:${U[e.unit]?.c}"><b>${e.unit}.</b><span class="bt2"> ${esc(e.title)}</span></div>`).join('')}
+      ${H?`<div class="eh">${esc(H.title)}</div>`:''}${L.length?`<div class="el">⚡${L.map(x=>esc(x.title)).join(',')}</div>`:''}
+      ${avail&&!pk?'<div class="plus">+</div>':''}${!pk&&!o.length&&!H&&why&&why!=='เสาร์-อาทิตย์'?`<div class="lk2">🔒 ${esc(why)}</div>`:''}</div>`};
+  v.innerHTML=`<div class="card bk2c"><div class="row"><b style="font-size:16px">เลือกวันดับไฟ · ${TM[m-1]} ${y+543}</b><span class="sp"></span>${c.deadline?`<span class="note">ปิดรับ ${sd(c.deadline)}</span>`:''}<button class="btn" onclick="reload().catch(e=>toast(e.message))">🔄</button></div>
+     ${top}<div class="note" style="margin:8px 0 2px">คิวรอบที่ ${r0}/${c.rounds} ${c.rounds>1?`<a href="#" onclick="this.parentNode.nextElementSibling.nextElementSibling.classList.toggle('on');return false">ดูทุกรอบ ▾</a>`:''}</div>${strip(r0)}
+     <div class="allr">${Array.from({length:c.rounds},(_,i)=>i+1).filter(r=>r!==r0).map(r=>`<div class="note">รอบที่ ${r}</div>${strip(r)}`).join('')}</div></div>
+   ${admCard()}
+   <div class="lg2" style="margin:2px 4px 8px"><span><i class="sd" style="background:#22c55e"></i>เลือกได้</span><span><i class="sd" style="background:#facc15"></i>ที่คุณเลือก</span><span>🔒 ล็อก</span><span>⚡ กบ.06 เหลือ ${Math.max(0,hlLeft)}/${c.hlQuota[ME]||0}</span><span class="sp"></span><button class="fsb" onclick="CM='${ym}';TAB='cal';fsToggle(true)">⛶ เต็มจอ</button></div>
+   ${calGrid(ym,cell)}
+   ${myTurn&&!adm?`<div class="bbar"><div class="pks">${PICK.length?PICK.map((p,i)=>`<span class="pkc">${sd(p.date)} · ${p.hlOnly?'⚡กบ.06':esc(p.title)}<button onclick="PICK.splice(${i},1);vBook2()">✕</button></span>`).join(''):'<span class="note">ยังไม่ได้เลือก — แตะวันสีเขียว</span>'}</div>
+     <div class="row"><a href="#" class="note" onclick="yieldTurn();return false">ยกคิวให้หน่วยถัดไป</a><span class="sp"></span><button class="btn ok big2" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน → ส่งคิวถัดไป</button></div></div>`:''}`;
+}
+const _vB=vBook;vBook=function(){if(TAB==='book'&&S.active&&CFG()&&CFG().status!=='setup')return vBook2();return _vB()};
+// แผ่นกรอกงาน: ทีมเป็นปุ่มกด ไม่ต้องเลื่อนเลือก
+const _bookClick=bookClick;bookClick=function(d){_bookClick(d);const s=document.getElementById('bC');if(!s)return;
+  const box=document.createElement('div');box.className='crw';box.innerHTML=[...s.options].map(o=>`<button type="button" class="${o.selected?'on':''}" onclick="const s=document.getElementById('bC');s.value='${o.value}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${o.text}</button>`).join('');
+  s.style.display='none';s.after(box);
+  const t=document.getElementById('bT');if(t)setTimeout(()=>t.focus(),100)};
+const _r2=render;render=function(){if(!S||S.me.status!=='approved')return;if(FS&&TAB!=='cal')TAB='cal';renderNav();oaBar();({cal:vCal,up:vUp,book:vBook2,rpt:vRpt,set:vSet,ana:vAna,hlp:vHlp})[TAB]()};
