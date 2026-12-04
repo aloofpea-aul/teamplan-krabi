@@ -984,4 +984,5 @@ async function holAdd(){const s=document.getElementById('hS').value,e=document.g
 
 document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeSheet()};
 addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(render,200)});
-start();
+// เริ่มหลังโหลดสคริปต์ทุกไฟล์ (ui2.js, daypop.js) เสร็จ จะได้ไม่เห็นหน้าตาเก่าแวบขึ้นมาก่อน
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
