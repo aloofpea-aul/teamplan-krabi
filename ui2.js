@@ -163,15 +163,15 @@ function bkQueue(x,vertical){const{c,done,log}=x;const[y,m]=x.ym.split('-').map(
   for(let r=1;r<=c.rounds;r++){const ord=(!done&&c.turn.round===r)?RO(c):c.order;const cur=!done&&c.turn.round===r;
     if(!vertical&&!cur&&!(done&&r===c.rounds))continue;
     h+=`<div class="qh ${cur?'cur':''}">รอบที่ ${r}${cur?' · ตอนนี้':r<c.turn.round||done?' · เสร็จแล้ว':''}</div><div class="${vertical?'qv':'qs'}">${ord.map((id,i)=>{const lg=log.find(l=>l.unit===id&&l.round===r);const now=cur&&c.turn.idx===i;const zero=QT(c,id)<=0;
-      const st=lg?lg.dates.map(d=>+d.slice(8)).join(', ')+' '+TMS[m-1]:now?'กำลังเลือก':zero?'ข้าม (0 วัน)':`รอ · ${QT(c,id)} วัน`;
+      const st=lg?(lg.pass?'⏭ ผ่าน'+(lg.dates.length?' · ':''):'')+(lg.dates.length?lg.dates.map(d=>+d.slice(8)).join(', ')+' '+TMS[m-1]:''):now?'กำลังเลือก':zero?'ข้าม (0 วัน)':`รอ · ${QT(c,id)} วัน`;
       return vertical?`<div class="qr ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><b>${id}.</b><span>${st}</span>${i<FIXED?'<em>🔒</em>':''}</div>`
-        :`<div class="qi ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><span>${id}.</span>${lg?`<small>${lg.dates.map(d=>+d.slice(8)).join(',')}</small>`:now?'<small>กำลังเลือก</small>':''}</div>${i<ord.length-1?'<b class="ar">›</b>':''}`}).join('')}</div>`}
+        :`<div class="qi ${now?'now':''} ${lg?'ok':''} ${zero&&!lg?'zero':''} ${id===S.me.unit?'me':''}"><i style="background:${U[id].c}">${lg?'✓':i+1}</i><span>${id}.</span>${lg?`<small>${lg.pass?'ผ่าน ':''}${lg.dates.map(d=>+d.slice(8)).join(',')}</small>`:now?'<small>กำลังเลือก</small>':''}</div>${i<ord.length-1?'<b class="ar">›</b>':''}`}).join('')}</div>`}
   return h}
 function bkPicks(x){const{myTurn,adm,quota,nP}=x;if(!myTurn||adm)return '';
   return `<div class="pkbox"><div class="row"><b>วันที่คุณเลือก</b><span class="sp"></span><span class="pkn ${nP===quota?'ok':''}">${nP}/${quota}</span></div>
    ${PICK.length?PICK.map((p,i)=>`<div class="pkr"><b>${sd(p.date)}</b><span class="sp">${p.hlOnly?'⚡ กบ.06 ช่วยงาน':esc(p.title)}${p.hl?' ⚡':''}</span><button class="btn ghost" onclick="PICK.splice(${i},1);vBook2()">✕</button></div>`).join(''):'<div class="note" style="padding:6px 0">ยังไม่ได้เลือก — แตะวันสีเขียวในปฏิทิน</div>'}
    <button class="btn ok big2" style="width:100%;justify-content:center;margin-top:8px" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน → ส่งคิวถัดไป</button>
-   <div style="text-align:center;margin-top:6px"><a href="#" class="note" onclick="yieldTurn();return false">ยังไม่พร้อม? ยกคิวให้หน่วยถัดไป</a></div></div>`}
+   <div class="pyb"><button class="pas" onclick="passTurn()"><b>⏭ ขอผ่านรอบนี้</b><small>${nP?`ใช้ ${nP} วันที่เลือก`:'ไม่เอาวันรอบนี้'}</small></button><button class="yld" onclick="yieldTurn()"><b>↪ ยกคิว</b><small>ให้หน่วยถัดไปเลือกก่อน</small></button></div></div>`}
 function bkSide(x){const{c}=x;return `${bkStatus(x)}${bkPicks(x)}${admCard()}
   <div class="sph"><b>คิวเลือกวัน</b>${c.deadline?`<span class="note"> · ปิดรับ ${sd(c.deadline)}</span>`:''}</div>${bkQueue(x,true)}
   <div class="note" style="margin-top:8px">⚡ สิทธิ์ กบ.06 ของ ${ME}. เหลือ ${Math.max(0,x.hlLeft)}/${c.hlQuota[ME]||0} วัน · 🔒 = ผกส./ผปบ. เลือกก่อนเสมอ</div>`}
@@ -195,7 +195,7 @@ function vBook2(){const v=document.getElementById('view');const c=S.active&&CFG(
   v.innerHTML=`<button class="tstrip ${myTurn?'hot':''} ${done?'okk':''}" onclick="openBkSide()"><span class="ico">${st[0]}</span><span class="sp"><b>${st[1]}</b><small>${st[2]}</small></span><em>คิว ›</em></button>
    ${isCo()?admCard():''}${head}${done?'':`<div class="card" style="padding:6px 10px">${bkQueue(x,false)}</div>`}${calGrid(ym,cell)}
    ${myTurn&&!adm?`<div class="bbar"><div class="pks">${PICK.length?PICK.map((p,i)=>`<span class="pkc">${sd(p.date)} · ${p.hlOnly?'⚡กบ.06':esc(p.title)}<button onclick="PICK.splice(${i},1);vBook2()">✕</button></span>`).join(''):'<span class="note">ยังไม่ได้เลือก — แตะวันสีเขียว</span>'}</div>
-     <div class="row"><a href="#" class="note" onclick="yieldTurn();return false">ยกคิว</a><span class="sp"></span><button class="btn ok big2" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน →</button></div></div>`:''}`;
+     <div class="row"><button class="pas sm" onclick="passTurn()">⏭ ผ่าน</button><button class="yld sm" onclick="yieldTurn()">↪ ยกคิว</button><span class="sp"></span><button class="btn ok big2" ${nP===quota?'':'disabled'} onclick="confirmPick()">ยืนยัน ${nP}/${quota} วัน →</button></div></div>`:''}`;
 }
 const _vB=vBook;vBook=function(){if(TAB==='book'&&S.active&&CFG()&&CFG().status!=='setup')return vBook2();return _vB()};
 // แผ่นกรอกงาน: ทีมเป็นปุ่มกด ไม่ต้องเลื่อนเลือก
@@ -204,3 +204,10 @@ const _bookClick=bookClick;bookClick=function(d){_bookClick(d);const s=document.
   s.style.display='none';s.after(box);
   const t=document.getElementById('bT');if(t)setTimeout(()=>t.focus(),100)};
 render=function(){if(!S||S.me.status!=='approved')return;if(FS&&!['cal','book'].includes(TAB))fsToggle(false);renderNav();oaBar();({cal:vCal,up:vUp,book:vBook2,rpt:vRpt,set:vSet,ana:vAna,hlp:vHlp})[TAB]();if(FS&&TAB==='book')document.getElementById('view').insertAdjacentHTML('afterbegin',fsBar())};
+
+// ขอผ่านรอบนี้ (เลือกไม่ครบ/ไม่เลือกเลย) — ถามยืนยันก่อน
+function passTurn(){const c=CFG();const q=QT(c,ME);const n=PICK.filter(p=>!p.hlOnly).length;
+  openSheet(`<div class="row"><h3 class="sp" style="margin:0">⏭ ขอผ่านรอบที่ ${c.turn.round}</h3><button class="btn ghost" onclick="closeSheet()">✕</button></div>
+   <p style="font-size:16px;line-height:1.6">${U[ME].name} ขอผ่านรอบที่ ${c.turn.round} ${n?`โดยใช้ <b>${n} วัน</b> ที่เลือกไว้ (${PICK.filter(p=>!p.hlOnly).map(p=>sd(p.date)).join(', ')})`:'<b>โดยไม่เลือกวันดับไฟ</b>'}<br><span class="note">สิทธิ์ที่เหลือ ${q-n} วันของรอบนี้ถือว่าสละ · คิวจะไปหน่วยถัดไปทันที${c.turn.round<c.rounds?' · รอบถัดไปยังเลือกได้ตามปกติ':''}</span></p>
+   <div class="row" style="gap:8px"><button class="btn" style="flex:1;justify-content:center" onclick="closeSheet()">ยกเลิก</button><button class="btn pri" style="flex:1;justify-content:center;background:#d97706;border-color:#d97706" onclick="doPass()">ยืนยันขอผ่าน</button></div>`)}
+async function doPass(){closeSheet();try{await api('pick',{unit:ME,items:PICK,pass:true});PICK=[];toast('ขอผ่านรอบนี้แล้ว — ส่งคิวถัดไป');await reload(true)}catch(e){toast('⚠ '+e.message,4500);await reload(true)}}

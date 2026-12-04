@@ -12,7 +12,7 @@ const SHEETS = {
   Users:   ['lineId','name','pic','unit','role','status','createdAt','lastLogin','friend','friendAt'],
   Sessions:['token','lineId','expires'],
   Config:  ['key','value'],
-  Picks:   ['month','round','unit','dates','by','at'],
+  Picks:   ['month','round','unit','dates','by','at','pass'],
   Swaps:   ['id','month','from','to','a','b','st','by','at','answeredBy','answeredAt'],
   Files:   ['id','evId','kind','to','name','fileId','mime','size','by','byName','at'],
   HLReq:   ['id','no','month','unit','kind','evA','dateA','to','evB','dateB','newDate','reason','st','by','byName','at','okBy','okAt','apBy','apAt','note','signName','signPos','type','withHl','titleA','titleB'],
@@ -269,7 +269,7 @@ function state_(u, p) {
   out.active = getCfg_('active', '');
   out.rounds = {};
   rows_('Config').filter(r => r.key.startsWith('round:')).forEach(r => out.rounds[r.key.slice(6)] = JSON.parse(r.value));
-  out.picks = rows_('Picks').map(p => ({month: p.month, round: Number(p.round), unit: p.unit, dates: String(p.dates).split(',').filter(Boolean), by: p.by, at: p.at}));
+  out.picks = rows_('Picks').map(p => ({month: p.month, round: Number(p.round), unit: p.unit, dates: String(p.dates).split(',').filter(Boolean), by: p.by, at: p.at, pass: p.pass === 'Y'}));
   out.swaps = rows_('Swaps').map(s => ({id: s.id, month: s.month, from: s.from, to: s.to, a: s.a, b: s.b, st: s.st, at: s.at}));
   out.doc = getCfg_('doc', null);
   out.files = rows_('Files').map(f => ({id: f.id, evId: f.evId, kind: f.kind, to: f.to, name: f.name, fileId: f.fileId, mime: f.mime, size: Number(f.size) || 0, by: f.by, byName: f.byName, at: f.at}));
@@ -324,7 +324,8 @@ function pick_(u, p) {
   if (cur !== unit) throw new Error('ยังไม่ถึงคิวของ ' + unit + '. (ตอนนี้คิว ' + cur + '.)');
   const quota = q_(cfg, unit);
   const outs = (p.items || []).filter(it => !it.hlOnly), hlOnly = (p.items || []).filter(it => it.hlOnly);
-  if (outs.length !== quota) throw new Error('ต้องเลือกวันดับไฟให้ครบ ' + quota + ' วัน');
+  const pass = !!p.pass; // ขอผ่านรอบนี้: เลือกน้อยกว่าโควต้าหรือไม่เลือกเลยก็ได้ สิทธิ์ที่เหลือของรอบนี้ถือว่าสละ
+  if (pass ? outs.length > quota : outs.length !== quota) throw new Error(pass ? 'เลือกเกิน ' + quota + ' วัน' : 'ต้องเลือกวันดับไฟให้ครบ ' + quota + ' วัน');
   const evs = rows_('Events');
   let hlLeft = (cfg.hlQuota[unit] || 0) - hlUsed_(evs, unit, month);
   const now = new Date().toISOString(); const dates = [];
@@ -351,8 +352,9 @@ function pick_(u, p) {
     if (it.upId) { const up = rows_('UnitPlans').find(x => x.id === it.upId && x.unit === unit); if (up) update_('UnitPlans', up._row, {outId: id, start: it.date, end: it.date, mob: true, updatedAt: now}); }
     if (hl) { const l = {id: newId_(), start: it.date, end: it.date, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', crew: '', hl: '', photos: '', src: 'round', createdBy: u.name, createdAt: now, ofOut: id}; append_('Events', l); evs.push(l); }
   });
-  append_('Picks', {month, round: cfg.turn.round, unit, dates: dates.sort().join(','), by: u.name, at: now});
-  if (unit !== u.unit) audit_(u, 'เลือกวันแทน ' + unit, dates.join(','));
+  append_('Picks', {month, round: cfg.turn.round, unit, dates: dates.sort().join(','), by: u.name, at: now, pass: pass && outs.length < quota ? 'Y' : ''});
+  if (unit !== u.unit) audit_(u, (pass ? 'ขอผ่านแทน ' : 'เลือกวันแทน ') + unit, dates.join(','));
+  else if (pass && outs.length < quota) audit_(u, 'ขอผ่านรอบ ' + cfg.turn.round, unit + ' ' + dates.join(','));
   // คิวถัดไป
   cfg.turn.idx++; settle_(cfg);
   setCfg_('round:' + month, cfg);
