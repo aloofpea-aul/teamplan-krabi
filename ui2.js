@@ -15,18 +15,26 @@ function stOf(e){const a=attInfo(e);
 const stTag=e=>{const s=stOf(e);return `<span class="st2 ${s.c}">${s.t}</span>`};
 
 // ---------- งานที่ต้องทำของหน่วย ----------
-function todos(u){const out=[];const c=CFG&&S.active?CFG():null;
+function todosAll(u){const out=[];const c=CFG&&S.active?CFG():null;
   if(c&&c.status==='open'&&!allDone()&&curUnit()===u&&rank()>=2)
-    out.push({lv:'hot',ic:'✋',t:'ถึงคิวหน่วยคุณเลือกวันดับไฟ',s:`เดือน ${mName(S.active)} · เลือกได้ ${QT(c,u)} วัน${c.deadline?' · ปิดรับ '+sd(c.deadline):''}`,b:`<button class="btn pri" onclick="go('book')">เลือกวัน</button>`});
+    out.push({k:'turn:'+S.active+':'+c.turn.round,lv:'hot',ic:'✋',t:'ถึงคิวหน่วยคุณเลือกวันดับไฟ',s:`เดือน ${mName(S.active)} · เลือกได้ ${QT(c,u)} วัน${c.deadline?' · ปิดรับ '+sd(c.deadline):''}`,b:`<button class="btn pri" onclick="go('book')">เลือกวัน</button>`});
   // คำขอสลับวันแสดงในการ์ด "ขอเปลี่ยนแผน" ด้านบนอยู่แล้ว
   EV.filter(e=>e.type==='O'&&e.unit===u&&e.start>TODAY&&e.start<=addD(TODAY,45)&&!attInfo(e).inv.length).sort((a,b)=>a.start<b.start?-1:1)
-    .forEach(e=>out.push({lv:'bad',ic:'✉️',t:'แนบหนังสือเชิญ',s:`ดับไฟ ${sd(e.start)} · ${esc(e.title)}`,b:`<label class="btn pri">แนบไฟล์<input type="file" multiple hidden onchange="attUp('${e.id}','inv',this,'${e.start}')"></label>`}));
+    .forEach(e=>out.push({k:'inv:'+e.id,lv:'bad',ic:'✉️',t:'แนบหนังสือเชิญ',s:`ดับไฟ ${sd(e.start)} · ${esc(e.title)}`,b:`<label class="btn pri">แนบไฟล์<input type="file" multiple hidden onchange="attUp('${e.id}','inv',this,'${e.start}')"></label>`}));
   EV.filter(e=>e.type==='O'&&e.unit===u&&e.start<=TODAY&&e.start>=addD(TODAY,-60)&&!attInfo(e).done).sort((a,b)=>a.start<b.start?-1:1)
-    .forEach(e=>{const a=attInfo(e);out.push({lv:'warn',ic:'💰',t:'ส่งค่าแรงให้หน่วยที่มาช่วย',s:`งาน ${sd(e.start)} · ส่งแล้ว ${a.cov.length}/${a.need.length} หน่วย`,b:`<button class="btn pri" onclick="dayClick('${e.start}')">แนบไฟล์</button>`})});
-  if(isCo()){const w=HLR().filter(r=>r.st==='wait_admin').length;if(w)out.push({lv:'hot',ic:'👑',t:`คำขอเปลี่ยนแผนรออนุมัติ ${w} รายการ`,s:'ผ่านการยินยอมของหน่วยคู่สลับแล้ว',b:`<button class="btn pri" onclick="big()?document.querySelector('.la').scrollTo(0,9999):openSide()">ดูคำขอ</button>`});
-    const p=(S.users||[]).filter(x=>x.status==='pending').length;if(p)out.push({lv:'hot',ic:'👤',t:`ผู้ใช้ใหม่รออนุมัติ ${p} คน`,s:'กำหนดสิทธิ์ในหน้าแอดมิน',b:`<button class="btn pri" onclick="go('set')">ไปอนุมัติ</button>`})}
+    .forEach(e=>{const a=attInfo(e);out.push({k:'wage:'+e.id,lv:'warn',ic:'💰',t:'ส่งค่าแรงให้หน่วยที่มาช่วย',s:`งาน ${sd(e.start)} · ส่งแล้ว ${a.cov.length}/${a.need.length} หน่วย`,b:`<button class="btn pri" onclick="dayClick('${e.start}')">แนบไฟล์</button>`})});
+  if(isCo()){const w=HLR().filter(r=>r.st==='wait_admin').length;if(w)out.push({k:'adm:'+w,lv:'hot',ic:'👑',t:`คำขอเปลี่ยนแผนรออนุมัติ ${w} รายการ`,s:'ผ่านการยินยอมของหน่วยคู่สลับแล้ว',b:`<button class="btn pri" onclick="big()?document.querySelector('.la').scrollTo(0,9999):openSide()">ดูคำขอ</button>`});
+    const p=(S.users||[]).filter(x=>x.status==='pending').length;if(p)out.push({k:'usr:'+p,lv:'hot',ic:'👤',t:`ผู้ใช้ใหม่รออนุมัติ ${p} คน`,s:'กำหนดสิทธิ์ในหน้าแอดมิน',b:`<button class="btn pri" onclick="go('set')">ไปอนุมัติ</button>`})}
   return out}
-const todoHtml=l=>l.length?l.map(x=>`<div class="td ${x.lv}"><div class="ic">${x.ic}</div><div class="tx"><b>${x.t}</b><div>${x.s}</div></div>${x.b}</div>`).join('')
+// ปิด (ซ่อน) รายการต้องทำทีละรายการ — จำไว้ในเครื่องนี้ แยกตามผู้ใช้
+const tdKey=()=>'tp_tddis_'+(S&&S.me?S.me.lineId:'');
+function tdGet(){try{return JSON.parse(localStorage.getItem(tdKey())||'[]')}catch(e){return []}}
+function tdSet(a){try{localStorage.setItem(tdKey(),JSON.stringify(a.slice(-200)))}catch(e){}}
+function tdDis(k){const a=tdGet();if(!a.includes(k))a.push(k);tdSet(a);toast('ซ่อนรายการแล้ว · กด "แสดงที่ซ่อน" เพื่อดูอีกครั้ง');render()}
+function tdUndo(){const all=todosAll(myU()).map(x=>x.k);tdSet(tdGet().filter(k=>!all.includes(k)));render()}
+function todos(u){const d=tdGet();return todosAll(u).filter(x=>!d.includes(x.k))}
+const tdHidden=u=>{const d=tdGet();return todosAll(u).filter(x=>d.includes(x.k)).length};
+const todoHtml=l=>l.length?l.map(x=>`<div class="td ${x.lv}"><button class="tdx" title="ปิดรายการนี้" onclick="event.stopPropagation();tdDis('${x.k}')">✕</button><div class="ic">${x.ic}</div><div class="tx"><b>${x.t}</b><div>${x.s}</div></div>${x.b}</div>`).join('')
   :`<div class="td ok"><div class="ic">✅</div><div class="tx"><b>ไม่มีงานค้าง</b><div>เอกสารของหน่วยคุณครบแล้ว</div></div></div>`;
 
 // ---------- หน้าแรก ----------
@@ -56,7 +64,7 @@ const dotOf=e=>`<i class="sd ${stOf(e).c}"></i>`;
 function sidePanel(u){const T=todos(u);const lim=addD(TODAY,14);
   const help=EV.filter(e=>e.type==='O'&&e.unit!==u&&e.start>=TODAY&&e.start<=lim&&attNeed(e).includes(u)).sort((a,b)=>a.start<b.start?-1:1);
   const hc=hlCard().replace(/<div class="card"[^>]*>/,'<div class="spb">');
-  return `<div class="sph"><b class="${T.length?'red':''}">${T.length?`⚠ ต้องทำ ${T.length} เรื่อง`:'✅ ไม่มีงานค้าง'}</b></div>${T.length?todoHtml(T):''}
+  return `<div class="sph"><b class="${T.length?'red':''}">${T.length?`⚠ ต้องทำ ${T.length} เรื่อง`:'✅ ไม่มีงานค้าง'}</b></div>${T.length?todoHtml(T):''}${tdHidden(u)?`<div class="tdh">ซ่อนไว้ ${tdHidden(u)} รายการ · <a href="#" onclick="tdUndo();return false">แสดงที่ซ่อน</a></div>`:''}
    <div class="sph"><b>🔁 คำขอเปลี่ยนแผน</b></div>${hc}
    ${help.length?`<div class="sph"><b>🤝 หน่วยเราไปช่วย (2 สัปดาห์)</b></div>${help.map(e=>`<div class="lr" onclick="closeSide();dayClick('${e.start}')"><div class="dt"><small>${TDS[dow(e.start)]}.</small><b>${+e.start.slice(8)}</b></div>${uTag(e.unit,1)}<div class="sp tt">${esc(e.title)}</div></div>`).join('')}`:''}`}
 function openSide(){const u=myU();const el=document.getElementById('sideDrawer');el.innerHTML=`<div class="sdw"><div class="row"><b style="font-size:17px">งานของ ${u}.</b><span class="sp"></span><button class="btn ghost" onclick="closeSide()">✕</button></div>${sidePanel(u)}</div>`;el.classList.add('on')}
@@ -81,7 +89,7 @@ function vCal(){const u=myU();const days=monthDays(CM);const T=todos(u);const mo
     body=calGrid(CM,cell)}
   // แถบสรุปบนมือถือ/ไอแพด: 1 บรรทัด แตะแล้วเปิดแผ่นเลื่อน
   const first=T[0];
-  const strip=pc?'':(T.length||nReq)?`<button class="tstrip ${T.some(x=>x.lv==='hot')?'hot':''}" onclick="openSide()"><span class="n">${T.length+(T.length?0:nReq)}</span><span class="sp"><b>${T.length?`ต้องทำ ${T.length} เรื่อง`:`คำขอเปลี่ยนแผน ${nReq} รายการ`}</b><small>${first?first.ic+' '+first.t:'แตะเพื่อดู'}</small></span><em>ดู ›</em></button>`:'';
+  const strip=pc?'':(T.length||nReq||tdHidden(u))?`<button class="tstrip ${T.some(x=>x.lv==='hot')?'hot':''}" onclick="openSide()"><span class="n">${T.length+(T.length?0:nReq)}</span><span class="sp"><b>${T.length?`ต้องทำ ${T.length} เรื่อง`:nReq?`คำขอเปลี่ยนแผน ${nReq} รายการ`:'✅ ไม่มีงานค้าง'}</b><small>${first?first.ic+' '+first.t:'แตะเพื่อดู'}</small></span><em>ดู ›</em></button>`:'';
   const main=`${strip}${bar}${body}<p class="note">แตะวันที่เพื่อดูรายละเอียด แนบหนังสือเชิญ/ค่าแรง และแนบรูปหน้างาน</p>`;
   document.getElementById('view').innerHTML=pc?`<div class="lay"><div class="lm">${main}</div><aside class="la">${sidePanel(u)}</aside></div>`:main;
   if(document.getElementById('sideDrawer').classList.contains('on'))openSide();
