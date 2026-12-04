@@ -143,6 +143,7 @@ function route_(p) {
       case 'addEvent': return addEvent_(u, p);
       case 'delEvent': return delEvent_(u, p);
       case 'editEvent': return editEvent_(u, p);
+      case 'moveEvent': return moveEvent_(u, p);
       case 'addPhoto': return addPhoto_(u, p);
       case 'delPhoto': return delPhoto_(u, p);
       case 'setUser': return setUser_(u, p);
@@ -556,6 +557,31 @@ function editEvent_(u, p) {
   if (!own && !(r.type === 'O' ? isCo_(u) : isPlanner_(u))) throw new Error('ไม่มีสิทธิ์แก้ไข');
   update_('Events', r._row, {title: p.title, crew: p.crew});
   if (!own) audit_(u, 'แก้ไขแทน', r.start + ' ' + r.unit + ' → ' + p.title);
+  return {ok: true};
+}
+// ย้ายวัน: วันหยุด/อบรม/ประชุม/กบ.06/งานนอกแผน = ผกส./ผปบ./แอดมิน · วันดับไฟ = แอดมิน/โคแอดมิน · แผนหน่วย = หน่วยตัวเอง
+function moveEvent_(u, p) {
+  const to = String(p.start || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(to)) throw new Error('วันที่ไม่ถูกต้อง');
+  const ymd = v => v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : String(v);
+  const shiftEnd = (a, b) => { const len = Math.round((new Date(ymd(b || a)) - new Date(ymd(a))) / 864e5); const e = new Date(to + 'T00:00:00Z'); e.setUTCDate(e.getUTCDate() + Math.max(0, len)); return e.toISOString().slice(0, 10); };
+  const now = new Date().toISOString();
+  if (p.kind === 'up') {
+    const r = rows_('UnitPlans').find(x => x.id === p.id); if (!r) throw new Error('ไม่พบแผนหน่วย');
+    if (!canUp_(u, r.unit)) throw new Error('ย้ายได้เฉพาะแผนของหน่วยตัวเอง');
+    if (r.outId) throw new Error('แผนนี้ผูกกับวันดับไฟ ให้ย้ายวันดับไฟแทน');
+    update_('UnitPlans', r._row, {start: to, end: shiftEnd(r.start, r.end), updatedAt: now});
+    audit_(u, 'ย้ายวันแผนหน่วย', r.unit + ' ' + ymd(r.start) + ' → ' + to + ' ' + r.title);
+    return {ok: true};
+  }
+  const evs = rows_('Events'); const r = evs.find(e => e.id === p.id); if (!r) throw new Error('ไม่พบรายการ');
+  if (r.type === 'O' ? !isCo_(u) : !isPlanner_(u)) throw new Error('ไม่มีสิทธิ์ย้ายรายการนี้');
+  if (rows_('HLReq').some(q => (q.evA === r.id || q.evB === r.id) && ['wait_peer', 'wait_admin'].indexOf(q.st) >= 0)) throw new Error('รายการนี้มีคำขอเปลี่ยนแผนค้างอยู่');
+  update_('Events', r._row, {start: to, end: shiftEnd(r.start, r.end)});
+  if (r.type === 'O') {
+    evs.filter(e => e.ofOut === r.id).forEach(l => update_('Events', l._row, {start: to, end: to}));
+    rows_('UnitPlans').filter(x => x.outId === r.id).forEach(x => update_('UnitPlans', x._row, {start: to, end: to, updatedAt: now}));
+  }
+  audit_(u, 'ย้ายวัน', r.type + ' ' + (r.unit || '') + ' ' + ymd(r.start) + ' → ' + to + ' ' + r.title);
   return {ok: true};
 }
 // ===== ขอเปลี่ยนวันฮอตไลน์ กบ.06: หน่วยยื่น → หน่วยคู่สลับยินยอม (ถ้าสลับ) → แอดมิน/โคแอดมินอนุมัติ → ปฏิทินเปลี่ยน + พิมพ์หนังสือ =====

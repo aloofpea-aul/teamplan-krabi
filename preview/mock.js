@@ -21,6 +21,7 @@
     else if(a==='skipSet'){let s=(ST.skips[b.evId]||[]).filter(x=>x!==b.unit);if(b.skip)s.push(b.unit);ST.skips[b.evId]=s}
     else if(a==='hlPeer'){const q=ST.hlReqs.find(x=>x.id===b.id);if(q){q.st=b.ok?'wait_admin':'rejected';q.okBy=ST.me.name}}
     else if(a==='addEvent'){ST.events.push(Object.assign({id:'e'+o()+Math.random().toString(36).slice(2,6),crew:'',hl:false,photos:[],src:'admin',ofOut:''},b.ev))}
+    else if(a==='moveEvent'){const L=b.kind==='up'?ST.unitPlans:ST.events;const r=L.find(x=>x.id===b.id);if(r){const len=Math.round((new Date(r.end||r.start)-new Date(r.start))/864e5);const e=new Date(b.start+'T00:00:00Z');e.setUTCDate(e.getUTCDate()+len);r.start=b.start;r.end=e.toISOString().slice(0,10)}}
     else if(a==='delEvent'){ST.events=ST.events.filter(e=>e.id!==b.id)}
     else if(a==='adminPick'||a==='pick'){const items=a==='pick'?b.items:[b.item];
       items.forEach(it=>{if(it.hlOnly)ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'L',unit:'',title:'ช่วยงาน '+b.unit+'.',crew:'',hl:false,photos:[],src:'round',ofOut:''});

@@ -27,6 +27,8 @@ function todosAll(u){const out=[];const c=CFG&&S.active?CFG():null;
     const p=(S.users||[]).filter(x=>x.status==='pending').length;if(p)out.push({k:'usr:'+p,lv:'hot',ic:'👤',t:`ผู้ใช้ใหม่รออนุมัติ ${p} คน`,s:'กำหนดสิทธิ์ในหน้าแอดมิน',b:`<button class="btn pri" onclick="go('set')">ไปอนุมัติ</button>`})}
   return out}
 // ปิด (ซ่อน) รายการต้องทำทีละรายการ — จำไว้ในเครื่องนี้ แยกตามผู้ใช้
+// ปุ่มย้ายวัน (ทำงานเมื่อโหลด move.js)
+const mvBtn=(k,id,cls)=>window.mvOpen&&window.mvCan&&mvCan(k,id)?`<button class="${cls||'btn ghost'}" style="font-size:13px" onclick="event.stopPropagation();mvOpen('${k}','${id}')">📅 ย้ายวัน</button>`:'';
 const tdKey=()=>'tp_tddis_'+(S&&S.me?S.me.lineId:'');
 function tdGet(){try{return JSON.parse(localStorage.getItem(tdKey())||'[]')}catch(e){return []}}
 function tdSet(a){try{localStorage.setItem(tdKey(),JSON.stringify(a.slice(-200)))}catch(e){}}
@@ -118,7 +120,7 @@ function oCard(e,d){const a=attInfo(e);const own=true;const host=isCo()||S.me.un
     (pre?'':chips)+a.wage.map(f=>attRow(f,d)).join('')+(a.done&&!a.all?'':up)+(host&&pre?`<details class="mini"><summary>ตัดหน่วยที่ไม่ได้มาช่วย</summary>${chips}</details>`:''));
   return `<div class="dz"><div class="dzh">${uTag(e.unit)} <b>ดับไฟระดมทีม</b><div class="tt2">${esc(e.title)}</div>${e.crew?`<div class="note">ทีม/อุปกรณ์: ${esc(e.crew)}${e.hl?' · ⚡ ขอ กบ.06 ช่วย':''}</div>`:''}</div>
    ${s1}${s2}${thumbs(e.photos,'ev',e.id,mine||isCo(),d)}
-   <div class="ft">${mine?`<label>📷 แนบรูป<input type="file" accept="image/*" multiple hidden onchange="addPhoto('${e.id}',this,'${d}')"></label>`:''}${(()=>{const hb=hlBtn(e,d);const b=hb.match(/<button[\s\S]*?<\/button>/);return b?b[0].replace('class="btn"','class="lnk"'):hb?'<span class="note">'+hb.replace(/<[^>]+>/g,'')+'</span>':''})()}
+   <div class="ft">${mvBtn('ev',e.id,'lnk')}${mine?`<label>📷 แนบรูป<input type="file" accept="image/*" multiple hidden onchange="addPhoto('${e.id}',this,'${d}')"></label>`:''}${(()=>{const hb=hlBtn(e,d);const b=hb.match(/<button[\s\S]*?<\/button>/);return b?b[0].replace('class="btn"','class="lnk"'):hb?'<span class="note">'+hb.replace(/<[^>]+>/g,'')+'</span>':''})()}
    ${(mine||isCo())?`<details class="mini"><summary>⋯ อื่นๆ</summary><div class="row" style="margin-top:6px">${mine?`<button class="btn" onclick="editEv('${e.id}')">✏️ แก้รายละเอียด</button>`:''}${isCo()?`<button class="btn" style="color:#b91c1c" onclick="delEv('${e.id}')">🗑 ลบงานนี้</button>`:''}</div></details>`:''}</div></div>`}
 function dayClick(d){
   if(TAB==='book')return bookClick(d);
@@ -127,8 +129,8 @@ function dayClick(d){
   if(!ev.length&&!upOn(d).length)h+=`<p class="note">ไม่มีงานในวันนี้</p>`;
   ev.forEach(e=>{if(e.type==='O')h+=oCard(e,d);
     else{const lab={H:['🔴','วันหยุด'],T:['🎓','อบรมทักษะ'],M:['🗓','ประชุม'],L:['⚡','กบ.06']}[e.type];
-      h+=`<div class="dz sm"><div class="row"><span>${lab[0]}</span><b>${lab[1]}</b><span class="sp">${e.type==='L'?'ไป ':''}${esc(e.title)}</span>${e.start!==e.end?`<span class="note">${sd(e.start)}–${sd(e.end)}</span>`:''}</div>${e.type==='L'?hlBtn(e,d):''}${isPlanner()?`<div class="row" style="margin-top:4px"><button class="btn ghost" style="font-size:13px" onclick="delEv('${e.id}')">🗑 ลบ</button></div>`:''}</div>`}});
-  upOn(d).forEach(x=>{h+=`<div class="dz sm" style="border:1px dashed ${U[x.unit]?.c||'#999'};cursor:pointer" onclick="upEdit('${x.id}')"><div class="row">${uTag(x.unit,1)}<b>แผนหน่วย</b><span class="sp">${esc(x.title)}</span><span class="note">${esc(x.kind)}</span></div></div>`});
+      h+=`<div class="dz sm"><div class="row"><span>${lab[0]}</span><b>${lab[1]}</b><span class="sp">${e.type==='L'?'ไป ':''}${esc(e.title)}</span>${e.start!==e.end?`<span class="note">${sd(e.start)}–${sd(e.end)}</span>`:''}</div>${e.type==='L'?hlBtn(e,d):''}${isPlanner()?`<div class="row" style="margin-top:4px">${mvBtn('ev',e.id)}<button class="btn ghost" style="font-size:13px" onclick="delEv('${e.id}')">🗑 ลบ</button></div>`:''}</div>`}});
+  upOn(d).forEach(x=>{h+=`<div class="dz sm" style="border:1px dashed ${U[x.unit]?.c||'#999'};cursor:pointer" onclick="upEdit('${x.id}')"><div class="row">${uTag(x.unit,1)}<b>แผนหน่วย</b><span class="sp">${esc(x.title)}</span><span class="note">${esc(x.kind)}</span></div>${mvBtn('up',x.id)?`<div class="row" style="margin-top:4px">${mvBtn('up',x.id)}</div>`:''}</div>`});
   const add=[];if(canUp(S.me.unit))add.push(`<button class="btn" onclick="closeSheet();UPM='${d.slice(0,7)}';upEdit('','${d}')">+ งานในแผนหน่วย ${esc(S.me.unit)}.</button>`);
   if(isPlanner())add.push(...[['T','วันอบรม'],['M','วันประชุม'],['H','วันหยุด'],['L','กบ.06 ไปนอกพื้นที่'],['W','งานนอกแผน']].map(([k,t])=>`<button class="btn" onclick="adminAdd('${d}','${k}')">+ ${t}</button>`));
   if(add.length)h+=`<details class="mini" style="margin-top:6px"><summary>+ เพิ่มงานในวันนี้</summary><div class="row" style="margin-top:6px;flex-wrap:wrap">${add.join('')}</div></details>`;
