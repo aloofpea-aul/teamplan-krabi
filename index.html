@@ -253,13 +253,5 @@ body.fs .cal .d{min-height:calc((100vh - 110px)/6)}body.fs .cal .ev{font-size:14
  <button class="btn pri" onclick="reload().catch(e=>toast(e.message))">ตรวจสอบอีกครั้ง</button> <button class="btn" onclick="logout()">ออกจากระบบ</button></div></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="app.js?v=28"></script><script src="ui2.js?v=1"></script>
-<script>
-// ชั่วคราว: วัดขนาดจอบน iPhone (แสดงเฉพาะแอดมิน) เพื่อหาสาเหตุเมนูล่างลอย
-setTimeout(function(){try{if(typeof S==='undefined'||!S||!S.me||S.me.role!=='admin')return;var t=document.createElement('div');t.style.cssText='position:fixed;top:0;bottom:0;left:0;width:1px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';document.body.appendChild(t);var cs=getComputedStyle(t);
-var a=document.querySelector('.app').getBoundingClientRect(),n=document.querySelector('nav.bottom').getBoundingClientRect(),v=window.visualViewport||{};
-var d=document.createElement('div');d.id='dbgBox';d.style.cssText='position:fixed;top:40%;left:10%;right:10%;z-index:99999;background:#111;color:#0f0;font:12px monospace;padding:10px;border-radius:10px;white-space:pre-wrap';
-d.textContent='ส่งภาพนี้ให้ Claude (แตะเพื่อปิด) [v4]\nfix: html='+document.documentElement.style.height+' app='+document.querySelector('.app').style.position+'/'+document.querySelector('.app').style.height+'\nstandalone='+navigator.standalone+'\ninner='+innerWidth+'x'+innerHeight+' outer='+outerHeight+'\nscreen='+screen.width+'x'+screen.height+'\nclient='+document.documentElement.clientHeight+' vv='+Math.round(v.height||0)+' off='+Math.round(v.offsetTop||0)+'\nsafeTop='+cs.paddingTop+' safeBot='+cs.paddingBottom+' fixedH='+t.getBoundingClientRect().height+'\napp='+Math.round(a.top)+'..'+Math.round(a.bottom)+' nav='+Math.round(n.top)+'..'+Math.round(n.bottom)+'\nua='+navigator.userAgent.slice(0,120);
-d.onclick=function(){d.remove()};document.body.appendChild(d)}catch(e){}},4000);
-</script>
 </body>
 </html>
