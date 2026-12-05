@@ -518,7 +518,7 @@ function vBook(){
   </div>`:''}`;
 }
 let ADM=false;
-function admCard(){return isCo()?`<div class="card" style="border:2px solid ${ADM?'#d97706':'transparent'}"><label class="row"><input type="checkbox" ${ADM?'checked':''} onchange="ADM=this.checked;PICK=[];vBook()"> <b>👑 ลงวันแทนหน่วยงาน (แอดมิน/โคแอดมิน) — ไม่ต้องรอคิว</b></label>
+function admCard(){return isCo()?`<div class="card" style="border:2px solid ${ADM?'#d97706':'transparent'}"><label style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap;cursor:pointer;margin:0"><input type="checkbox" style="flex:none;width:22px;height:22px;margin:0" ${ADM?'checked':''} onchange="ADM=this.checked;PICK=[];vBook()"><span style="flex:1;min-width:0;line-height:1.35"><b>👑 ลงวันแทนหน่วยงาน</b> <span class="note">(แอดมิน/โคแอดมิน · ไม่ต้องรอคิว)</span></span></label>
   ${ADM?`<div class="seg" style="margin-top:8px;flex-wrap:wrap">${UNITS.map(u=>`<button class="${ME===u.id?'on':''}" onclick="ME='${u.id}';const w=document.getElementById('whoSel');if(w)w.value=ME;vBook()">${u.name.replace(/^ผปร\.กฟส\.|กฟจ\.กบ\./g,'')}</button>`).join('')}</div>
   <div class="note" style="margin-top:6px">แตะวันว่างในปฏิทิน → กรอกงาน → บันทึกทันทีในนาม <b style="color:${U[ME].c}">${U[ME].name}</b> · ไม่ใช้คิว ไม่ตัดจำนวนวันของรอบ ไม่เลื่อนคิว · หน่วยนั้นได้แจ้งเตือน LINE</div>`:''}</div>`:''}
 function bookClick(d){
