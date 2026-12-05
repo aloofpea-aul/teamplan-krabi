@@ -133,3 +133,19 @@ body.fs .cal .d.d2{min-height:calc((100vh - 110px)/6)}body.fs .eo{font-size:15px
 .pyb b{font-size:14px}.pyb small{font-size:11.5px;opacity:.85}
 .pas{border:1.5px solid #d97706;color:#92400e;background:#fff7ed}.yld{border:1.5px solid #9ca3af;color:#374151;background:#f9fafb}
 .pas.sm,.yld.sm{border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer;margin-right:4px}
+
+/* กิจกรรมในวัน: การ์ดสีตามประเภท เด่นชัด */
+.dz.ev2{border-width:1.5px;border-left-width:6px;padding:12px 14px}
+.ev2 .evh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ev2 .evb{font-weight:700;font-size:14px;border-radius:999px;padding:3px 12px;color:#fff}
+.ev2 .evd{font-size:13px;font-weight:600}
+.ev2 .evt{font-size:17px;font-weight:700;margin-top:6px;line-height:1.4}
+.ev2.tM{background:#eff6ff;border-color:#93c5fd;border-left-color:#2563eb}.ev2.tM .evb{background:#2563eb}.ev2.tM .evd,.ev2.tM .evt{color:#1e3a8a}
+.ev2.tT{background:#f5f3ff;border-color:#c4b5fd;border-left-color:#7c3aed}.ev2.tT .evb{background:#7c3aed}.ev2.tT .evd,.ev2.tT .evt{color:#4c1d95}
+.ev2.tH{background:#fef2f2;border-color:#fca5a5;border-left-color:#dc2626}.ev2.tH .evb{background:#dc2626}.ev2.tH .evd,.ev2.tH .evt{color:#7f1d1d}
+.ev2.tL{background:#fffbeb;border-color:#fcd34d;border-left-color:#b45309}.ev2.tL .evb{background:#b45309}.ev2.tL .evd,.ev2.tL .evt{color:#78350f}
+.ev2.tW{background:#f9fafb;border-color:#d1d5db;border-left-color:#6b7280}.ev2.tW .evb{background:#6b7280}
+.ev2 .btn.ghost{background:rgba(255,255,255,.7)}
+/* สรุปกิจกรรมของวันใต้หัวป๊อปอัป */
+.dps{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
+.dps button{border:0;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;cursor:pointer;color:#fff}

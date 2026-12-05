@@ -2,6 +2,7 @@
 let DP='';
 const dpHas=d=>evOn(d).some(e=>'OHTML'.includes(e.type))||upOn(d).length>0;
 function dpFind(d,dir){for(let i=1;i<=120;i++){const x=addD(d,dir*i);if(dpHas(x))return x}return ''}
+function dpTo(id){const el=document.getElementById('it_'+id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function dpGo(n){if(DP)dayClick(addD(DP,n))}
 function dpJump(dir){const x=dpFind(DP,dir);x?dayClick(x):toast(dir>0?'ไม่มีงานถัดไปใน 4 เดือน':'ไม่มีงานก่อนหน้าใน 4 เดือน')}
 function dpHead(d){const ws=addD(d,-((dow(d)+6)%7));const wk=Array.from({length:7},(_,i)=>addD(ws,i));
@@ -11,6 +12,9 @@ function dpHead(d){const ws=addD(d,-((dow(d)+6)%7));const wk=Array.from({length:
     <button class="dpn" title="วันถัดไป" onclick="dpGo(1)">›</button><button class="dpx" title="ปิด" onclick="closeSheet()">✕</button></div>
    <div class="dpw">${wk.map(x=>{const o=evOn(x).filter(e=>e.type==='O');const H=evOn(x).some(e=>e.type==='H');const o2=evOn(x).some(e=>'TML'.includes(e.type));
      return `<button class="${x===d?'on':''} ${x===TODAY?'tdy':''} ${H?'hol':''}" onclick="dayClick('${x}')"><small>${TDS[dow(x)]}</small><b>${+x.slice(8)}</b><span>${o.map(e=>`<i style="background:${U[e.unit]?.c||'#999'}"></i>`).join('')}${!o.length&&(H||o2)?`<i style="background:${H?'#dc2626':'#a78bfa'}"></i>`:''}</span></button>`}).join('')}</div>
+   ${(()=>{const L={H:['🔴 ','#dc2626'],T:['🎓 ','#7c3aed'],M:['🗓 ','#2563eb'],L:['⚡ กบ.06 ','#b45309'],W:['📌 ','#6b7280']};const ev=evOn(d).filter(e=>'OHTMLW'.includes(e.type));const up=upOn(d);
+     if(!ev.length&&!up.length)return '<div class="dps"><span class="note">ไม่มีกิจกรรมในวันนี้</span></div>';
+     return `<div class="dps">${ev.map(e=>e.type==='O'?`<button style="background:${U[e.unit]?.c||'#666'}" onclick="dpTo('${e.id}')">ดับไฟ ${e.unit}.</button>`:`<button style="background:${L[e.type][1]}" onclick="dpTo('${e.id}')">${L[e.type][0]}${esc(e.title.length>22?e.title.slice(0,22)+'…':e.title)}</button>`).join('')}${up.map(x=>`<button style="background:#fff;color:${U[x.unit]?.c||'#333'};border:1.5px dashed ${U[x.unit]?.c||'#999'}" onclick="dpTo('${x.id}')">แผน ${x.unit}.</button>`).join('')}</div>`})()}
    <div class="dpm"><button ${prev?'':'disabled'} onclick="dpJump(-1)">« งานก่อนหน้า${prev?` (${+prev.slice(8)} ${TMS[+prev.slice(5,7)-1]})`:''}</button><button ${next?'':'disabled'} onclick="dpJump(1)">งานถัดไป${next?` (${+next.slice(8)} ${TMS[+next.slice(5,7)-1]})`:''} »</button></div>`}
 (function(){const _dc=dayClick;
   dayClick=function(d){if(TAB==='book')return _dc(d);
@@ -40,5 +44,6 @@ function dpHead(d){const ws=addD(d,-((dow(d)+6)%7));const wk=Array.from({length:
   .dpw button.on{background:var(--pea);border-color:var(--pea);color:#fff}.dpw button.on small{color:#f5d0f0}.dpw button.tdy:not(.on){border:2px solid var(--pea)}.dpw button.hol:not(.on) b{color:#dc2626}
   .dpm{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.dpm button{border:0;background:none;color:var(--pea);font-size:13px;cursor:pointer;padding:4px 2px}.dpm button:disabled{color:#cbd5e1;cursor:default}
   .dpb>.dz:first-child{margin-top:4px}
+  .dpb .dz{scroll-margin-top:190px}.dz.flash{animation:dpfl 1.2s}@keyframes dpfl{0%,40%{box-shadow:0 0 0 4px #facc15}100%{box-shadow:0 0 0 0 transparent}}
   @media(max-width:699px){.mask.on{align-items:center!important}.sheet.dp{width:calc(100% - 16px);border-radius:18px;max-height:86vh}}`;
   document.head.appendChild(css)})();
