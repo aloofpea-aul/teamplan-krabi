@@ -17,6 +17,7 @@ const SHEETS = {
   Files:   ['id','evId','kind','to','name','fileId','mime','size','by','byName','at'],
   HLReq:   ['id','no','month','unit','kind','evA','dateA','to','evB','dateB','newDate','reason','st','by','byName','at','okBy','okAt','apBy','apAt','note','signName','signPos','type','withHl','titleA','titleB'],
   Audit:   ['at','by','action','detail'],
+  Faxes:   ['id','evId','jd','title','no','date','data','by','byName','at','updatedAt'],
   UnitPlans: ['id','unit','start','end','kind','title','crew','status','mob','outId','photos','note','createdBy','createdAt','updatedAt'],
 };
 
@@ -150,6 +151,8 @@ function route_(p) {
       case 'docSave': return docSave_(u, p);
       case 'upSave': return upSave_(u, p);
       case 'upDel': return upDel_(u, p);
+      case 'faxSave': return faxSave_(u, p);
+      case 'faxDel': return faxDel_(u, p);
       default: return {ok: false, error: 'unknown action'};
     }
   } finally { if (write) lock.releaseLock(); }
@@ -279,6 +282,7 @@ function state_(u, p) {
   out.skips = {}; rows_('Config').filter(r => r.key.startsWith('skip:')).forEach(r => out.skips[r.key.slice(5)] = JSON.parse(r.value));
   const seeAll = isPlanner_(u);
   out.unitPlans = rows_('UnitPlans').filter(x => seeAll || x.unit === u.unit).map(x => ({id: x.id, unit: x.unit, start: x.start, end: x.end, kind: x.kind, title: x.title, crew: x.crew, status: x.status, mob: x.mob === true || x.mob === 'TRUE', outId: x.outId, photos: x.photos ? String(x.photos).split(',') : [], note: x.note, by: x.createdBy}));
+  if (canFax_(u)) { out.faxes = rows_('Faxes').map(f => ({id: f.id, evId: f.evId, jd: f.jd, title: f.title, no: f.no, date: f.date, data: f.data, byName: f.byName, at: f.at, updatedAt: f.updatedAt})); out.faxDef = getCfg_('faxdef', null); }
   out.audit = rows_('Audit').slice(-60).reverse().map(a => ({at: a.at, by: a.by, action: a.action, detail: a.detail}));
   if (isCo_(u)) out.quota = quota_(p && p.recheck);
   if (isCo_(u) || isPlanner_(u)) out.users = rows_('Users').map(x => ({lineId: x.lineId, name: x.name, pic: x.pic, unit: x.unit, role: x.role, status: x.status, lastLogin: x.lastLogin, friend: x.friend || '', friendAt: x.friendAt || ''}));
@@ -504,6 +508,27 @@ function upDel_(u, p) {
   if (!canUp_(u, r.unit)) throw new Error('ลบได้เฉพาะแผนของหน่วยตัวเอง');
   if (r.outId) throw new Error('งานนี้ได้วันระดมทีมแล้ว — ให้แอดมินลบวันระดมทีมก่อน');
   sheet_('UnitPlans').deleteRow(r._row);
+  return {ok: true};
+}
+
+// ================= หนังสือโทรสารขอทีม (กฟส.อ่าวลึก) =================
+function canFax_(u) { return u.unit === 'อล' || isCo_(u); }
+function faxSave_(u, p) {
+  if (!canFax_(u)) throw new Error('เฉพาะ กฟส.อ่าวลึก');
+  const f = p.fax || {}; const now = new Date().toISOString();
+  const data = String(f.data || ''); if (data.length > 45000) throw new Error('ข้อมูลหนังสือยาวเกินไป');
+  const row = {evId: f.evId || '', jd: f.jd || '', title: String(f.title || '').slice(0, 300), no: String(f.no || '').slice(0, 100), date: f.date || '', data, by: u.lineId, byName: u.name, updatedAt: now};
+  let id = f.id;
+  const r = id ? rows_('Faxes').find(x => x.id === id) : null;
+  if (r) update_('Faxes', r._row, row);
+  else { id = newId_(); append_('Faxes', Object.assign({id, at: now}, row)); audit_(u, 'ทำหนังสือโทรสารขอทีม', row.title + ' ' + row.jd); }
+  if (p.def) setCfg_('faxdef', p.def);
+  return {ok: true, id};
+}
+function faxDel_(u, p) {
+  if (!canFax_(u)) throw new Error('เฉพาะ กฟส.อ่าวลึก');
+  const r = rows_('Faxes').find(x => x.id === p.id); if (!r) throw new Error('ไม่พบหนังสือ');
+  sheet_('Faxes').deleteRow(r._row); audit_(u, 'ลบหนังสือโทรสาร', r.title + ' ' + r.jd);
   return {ok: true};
 }
 
