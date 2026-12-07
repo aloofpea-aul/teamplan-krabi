@@ -153,6 +153,7 @@ function route_(p) {
       case 'upDel': return upDel_(u, p);
       case 'faxSave': return faxSave_(u, p);
       case 'faxDel': return faxDel_(u, p);
+      case 'faxSign': return faxSign_(u, p);
       default: return {ok: false, error: 'unknown action'};
     }
   } finally { if (write) lock.releaseLock(); }
@@ -282,7 +283,7 @@ function state_(u, p) {
   out.skips = {}; rows_('Config').filter(r => r.key.startsWith('skip:')).forEach(r => out.skips[r.key.slice(5)] = JSON.parse(r.value));
   const seeAll = isPlanner_(u);
   out.unitPlans = rows_('UnitPlans').filter(x => seeAll || x.unit === u.unit).map(x => ({id: x.id, unit: x.unit, start: x.start, end: x.end, kind: x.kind, title: x.title, crew: x.crew, status: x.status, mob: x.mob === true || x.mob === 'TRUE', outId: x.outId, photos: x.photos ? String(x.photos).split(',') : [], note: x.note, by: x.createdBy}));
-  if (canFax_(u)) { out.faxes = rows_('Faxes').map(f => ({id: f.id, evId: f.evId, jd: f.jd, title: f.title, no: f.no, date: f.date, data: f.data, byName: f.byName, at: f.at, updatedAt: f.updatedAt})); out.faxDef = getCfg_('faxdef', null); }
+  if (canFax_(u)) { out.faxes = rows_('Faxes').map(f => ({id: f.id, evId: f.evId, jd: f.jd, title: f.title, no: f.no, date: f.date, data: f.data, byName: f.byName, at: f.at, updatedAt: f.updatedAt})); out.faxDef = getCfg_('faxdef', null); out.faxSign = getCfg_('faxsign', ''); }
   out.audit = rows_('Audit').slice(-60).reverse().map(a => ({at: a.at, by: a.by, action: a.action, detail: a.detail}));
   if (isCo_(u)) out.quota = quota_(p && p.recheck);
   if (isCo_(u) || isPlanner_(u)) out.users = rows_('Users').map(x => ({lineId: x.lineId, name: x.name, pic: x.pic, unit: x.unit, role: x.role, status: x.status, lastLogin: x.lastLogin, friend: x.friend || '', friendAt: x.friendAt || ''}));
@@ -524,6 +525,14 @@ function faxSave_(u, p) {
   else { id = newId_(); append_('Faxes', Object.assign({id, at: now}, row)); audit_(u, 'ทำหนังสือโทรสารขอทีม', row.title + ' ' + row.jd); }
   if (p.def) setCfg_('faxdef', p.def);
   return {ok: true, id};
+}
+function faxSign_(u, p) { // ลายเซ็นเก็บในระบบ ไม่อยู่บนเว็บสาธารณะ
+  if (!canFax_(u)) throw new Error('เฉพาะ กฟส.อ่าวลึก');
+  const d = String(p.sign || '');
+  if (d && !/^data:image\/(png|jpeg);base64,/.test(d)) throw new Error('ไฟล์ลายเซ็นไม่ถูกต้อง');
+  if (d.length > 45000) throw new Error('ไฟล์ลายเซ็นใหญ่เกินไป');
+  setCfg_('faxsign', d); audit_(u, d ? 'ตั้งลายเซ็นหนังสือโทรสาร' : 'ลบลายเซ็นหนังสือโทรสาร', '');
+  return {ok: true};
 }
 function faxDel_(u, p) {
   if (!canFax_(u)) throw new Error('เฉพาะ กฟส.อ่าวลึก');
