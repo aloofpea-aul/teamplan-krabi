@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวอย่าง · หนังสือโทรสารขอทีม กฟส.อ่าวลึก</title>
+<style>
+@font-face{font-family:'TH Sarabun New';src:url(../fonts/THSarabunNew.woff) format('woff');font-weight:400}
+@font-face{font-family:'TH Sarabun New';src:url(../fonts/THSarabunNew-Bold.woff) format('woff');font-weight:700}
+:root{--pea:#74045f;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;background:#eef0f4;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1f2937}
+.demo{background:#fef3c7;color:#78350f;font-size:13px;padding:6px 12px}
+.top{background:var(--pea);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top b{font-size:17px}.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;cursor:pointer;color:#1f2937}.btn.pri{background:var(--pea);color:#fff;border-color:var(--pea)}.btn.ok{background:#16a34a;color:#fff;border-color:#16a34a}
+.lay{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;align-items:start}
+.side{background:#fff;border-radius:14px;padding:14px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.side h3{margin:4px 0 8px;font-size:15px}.side label{display:block;font-size:13px;color:#6b7280;margin:8px 0 3px}
+.side input,.side select,.side textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px;font-family:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.note{font-size:12.5px;color:#6b7280}
+.team{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}.team .hd{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.team .pr{display:grid;grid-template-columns:1.2fr 1fr auto;gap:4px;margin-top:4px}.team .pr input{padding:5px 6px;font-size:13px}
+.x{border:0;background:#f3f4f6;border-radius:6px;cursor:pointer;padding:0 8px}
+.addp{border:0;background:none;color:var(--pea);font-size:13px;cursor:pointer;padding:4px 0}
+.paperwrap{overflow:auto;padding-bottom:30px}
+/* ===== กระดาษ A4 เหมือนต้นฉบับ ===== */
+.a4{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:12mm 9mm 15mm 15mm;font-family:'TH Sarabun New',sans-serif;font-size:16pt;line-height:1.18;color:#000}
+.hd1{display:grid;grid-template-columns:25mm 1fr auto;gap:2mm;align-items:start}
+.logo{text-align:center}.logo img{width:25mm;display:block;margin:0 auto}
+.th{font-size:13.5pt;line-height:1.18;white-space:nowrap}.th b{font-size:14pt}
+.en{white-space:nowrap;font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.6;text-align:right;font-weight:700;margin-top:1mm}.en b{font-size:9.5pt}.en span{font-weight:400;display:block}
+table.ft{width:100%;border-collapse:collapse;margin-top:1mm;font-size:16pt}
+table.ft{border:1px solid #000}table.ft td{border:none;padding:.5mm 2.5mm;vertical-align:middle}table.ft .big{border-right:1px solid #000!important}table.ft tr.g2t td{border-top:1px solid #000}table.ft tr td{padding-top:1.2mm;padding-bottom:1.2mm}table.ft td.vd{border-left:1px solid #000}
+table.ft .big{font-weight:700;font-size:18pt;text-align:center;width:22mm}
+table.ft .lb{font-weight:700;white-space:nowrap;width:1%}
+.ln{white-space:pre-wrap;border-bottom:1px dotted #555;display:inline-block;min-width:40mm;padding:0 1mm}
+.in td.rowc{border-top:none;border-bottom:none}
+.msgh{font-weight:700;margin-top:7mm}
+.body{margin-top:1mm}
+.p1{text-indent:10mm;text-align:justify;text-align-last:left;margin:0 13mm 0 10mm}
+.tm{margin:4mm 0 0 23mm}.tm u{display:inline-block;margin-bottom:.5mm}
+.tr{display:grid;grid-template-columns:37mm auto;column-gap:2mm;white-space:pre-wrap}
+.p2{text-indent:21mm;margin:7mm 13mm 0 10mm;text-align:justify;text-align-last:left}
+[contenteditable]{outline:none;border-radius:2px}[contenteditable]:hover{background:#fff7d6}[contenteditable]:focus{background:#fff3bf;box-shadow:0 0 0 1px #f59e0b}
+@media (max-width:900px){.lay{grid-template-columns:1fr}.side{position:static;max-height:none}.paperwrap{zoom:.47}}
+@media print{@page{size:A4 portrait;margin:0}body{background:#fff}.demo,.top,.side{display:none!important}.lay{display:block;padding:0}.paperwrap{zoom:1!important;padding:0}.a4{box-shadow:none;margin:0}[contenteditable]:hover,[contenteditable]:focus{background:none;box-shadow:none}}
+</style></head><body>
+<div class="demo">🧪 ตัวอย่างการออกแบบ · ข้อมูลจากหนังสือตัวอย่างวันที่ 4 พ.ย. 69 · แก้ได้ทั้งในแผงซ้ายและแตะแก้บนกระดาษโดยตรง · ยังไม่ได้เชื่อมระบบจริง</div>
+<div class="top"><b>📠 หนังสือโทรสารขอทีม · กฟส.อ่าวลึก</b><span class="sp"></span><button class="btn" onclick="resetDoc()">↺ ล้างกลับค่าเดิม</button><button class="btn pri" onclick="window.print()">🖨 พิมพ์ / บันทึก PDF</button></div>
+<div class="lay">
+ <div class="side">
+  <h3>1 · เลือกงานดับไฟ</h3>
+  <select id="job" onchange="pickJob()"><option value="j1">อ. 10 พ.ย. 69 · ปป.บ้านหนองหลุมพอ (อล.)</option><option value="j2">อ. 8 ธ.ค. 69 · ปป.บ้านบากัน F1 (อล.)</option></select>
+  <div class="note" style="margin-top:4px">เลือกแล้วเติมชื่องาน วันที่ และหน่วยที่มาช่วยให้อัตโนมัติ</div>
+  <h3 style="margin-top:14px">2 · หัวหนังสือ</h3>
+  <div class="g2"><div><label>เลขที่</label><input id="fNo" oninput="sync()"></div><div><label>วันที่</label><input id="fDate" type="date" oninput="sync()"></div></div>
+  <div class="g2"><div><label>ชื่อผู้รับ</label><input id="fTo" oninput="sync()"></div><div><label>ตำแหน่ง</label><input id="fToPos" oninput="sync()"></div></div>
+  <div class="g2"><div><label>ชื่อผู้ส่ง</label><input id="fFrom" oninput="sync()"></div><div><label>ตำแหน่ง</label><input id="fFromPos" oninput="sync()"></div></div>
+  <div class="g2"><div><label>เอกสารแนบ (แผ่น)</label><input id="fAtt" oninput="sync()"></div><div><label>ห้องประชุม</label><input id="fRoom" oninput="sync()"></div></div>
+  <h3 style="margin-top:14px">3 · ทีมที่ขอ</h3>
+  <div id="teams"></div>
+  <button class="addp" onclick="T.push({h:'ทีม กฟส.',p:[{n:'',pos:''}]});drawTeams();sync()">+ เพิ่มทีม</button>
+  <h3 style="margin-top:14px">4 · ช่างผู้ควบคุมงาน</h3>
+  <div class="g2"><div><label>ชื่อ</label><input id="fSup" oninput="sync()"></div><div><label>ตำแหน่ง</label><input id="fSupPos" oninput="sync()"></div></div>
+  <label>เบอร์โทรศัพท์</label><input id="fTel" oninput="sync()">
+  <label style="display:flex;gap:6px;align-items:center;margin-top:12px;color:#1f2937"><input type="checkbox" id="fTh" checked style="width:auto" onchange="sync()"> ใช้เลขไทย (๑๒๓) เหมือนต้นฉบับ</label>
+  <div class="note" style="margin-top:10px">💾 ระบบจะจำ ผู้รับ ผู้ส่ง ห้องประชุม และช่างผู้ควบคุมงานไว้ใช้ครั้งต่อไป · ข้อความในกระดาษแตะแก้ได้ทุกบรรทัด</div>
+ </div>
+ <div class="paperwrap"><div class="a4" id="doc"></div></div>
+</div>
+<script>
+const TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],TD=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const thn=s=>document.getElementById('fTh').checked?String(s).replace(/[0-9]/g,d=>'๐๑๒๓๔๕๖๗๘๙'[d]):String(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const thD=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return `${d.getDate()} ${TM[d.getMonth()]} ${d.getFullYear()+543}`};
+const JOBS={j1:{title:'ปรับปรุงระบบจำหน่ายบ้านหนองหลุมพอ',date:'2026-11-10',teams:[
+  {h:'ทีม กฟจ.กระบี่',p:[{n:'นายจำรัส ด้วงสังข์',pos:'พชง.7 ผปบ.กฟส.กระบี่'},{n:'นายศราวุธ  คงกำไร',pos:'พชง.6 ผกส.กฟส.กระบี่'},{n:'นายอรรถพล  กระจ่างศรี',pos:'พชง.3 ผกส.กฟส.กระบี่'}]},
+  {h:'ทีม กฟส.เหนือคลอง',p:[{n:'นายรอชิด  มีล่ำ',pos:'พชง.4 ผปร.กฟส.เหนือคลอง'}]},{h:'ทีม กฟส.คลองท่อม',p:[{n:'นายรุดดีน  บุตรเติบ',pos:'พชง.5 ผปร.กฟส.คลองท่อม'}]},
+  {h:'ทีม กฟส.เขาพนม',p:[{n:'นายสุกิจ  สายวารี',pos:'พชง.5 ผปร.กฟส.เขาพนม'}]},{h:'ทีม กฟส.เกาะลันตา',p:[{n:'นายพชร  รุ่งเรืองอักษร',pos:'พชง.3 ผปร.กฟส.เกาะลันตา'}]}]},
+ j2:{title:'ปรับปรุงระบบจำหน่ายบ้านบากัน F1',date:'2026-12-08',teams:null}};
+let T=[];
+const DEF={no:'ต.2กฟส.อล.(ปร.)',date:'2026-11-04',to:'นายสวัสดี  ศรีจันทร์',toPos:'ผจก.กฟจ.กระบี่',from:'นายชญานิน  งานสัมพันธฤทธิ์',fromPos:'ผจก.กฟส.อ่าวลึก',att:'-',room:'ถ้ำเพชร',sup:'นายพุทธภงค์  เมืองด้วง',supPos:'พชง.4 ผปร.กฟส.อ่าวลึก',tel:'061-2161682'};
+const F={no:'fNo',date:'fDate',to:'fTo',toPos:'fToPos',from:'fFrom',fromPos:'fFromPos',att:'fAtt',room:'fRoom',sup:'fSup',supPos:'fSupPos',tel:'fTel'};
+const v=k=>document.getElementById(F[k]).value;
+function drawTeams(){document.getElementById('teams').innerHTML=T.map((t,i)=>`<div class="team"><div class="hd"><input value="${esc(t.h)}" oninput="T[${i}].h=this.value;sync()" style="font-weight:600"><button class="x" title="ลบทีม" onclick="T.splice(${i},1);drawTeams();sync()">✕</button></div>
+  ${t.p.map((p,j)=>`<div class="pr"><input placeholder="ชื่อ-สกุล" value="${esc(p.n)}" oninput="T[${i}].p[${j}].n=this.value;sync()"><input placeholder="ตำแหน่ง/สังกัด" value="${esc(p.pos)}" oninput="T[${i}].p[${j}].pos=this.value;sync()"><button class="x" onclick="T[${i}].p.splice(${j},1);drawTeams();sync()">✕</button></div>`).join('')}
+  <button class="addp" onclick="T[${i}].p.push({n:'',pos:''});drawTeams();sync()">+ เพิ่มคน</button></div>`).join('')}
+function pickJob(){const j=JOBS[document.getElementById('job').value];T=JSON.parse(JSON.stringify(j.teams||[{h:'ทีม กฟจ.กระบี่',p:[{n:'',pos:'ผกส.กฟส.กระบี่'}]},{h:'ทีม กฟส.เหนือคลอง',p:[{n:'',pos:'ผปร.กฟส.เหนือคลอง'}]},{h:'ทีม กฟส.คลองท่อม',p:[{n:'',pos:'ผปร.กฟส.คลองท่อม'}]},{h:'ทีม กฟส.เขาพนม',p:[{n:'',pos:'ผปร.กฟส.เขาพนม'}]},{h:'ทีม กฟส.เกาะลันตา',p:[{n:'',pos:'ผปร.กฟส.เกาะลันตา'}]}]));drawTeams();sync()}
+function sync(){const j=JOBS[document.getElementById('job').value];const d=new Date(j.date+'T00:00:00');
+ document.getElementById('doc').innerHTML=`
+ <div class="hd1"><div class="logo"><img src="../assets/pea-logo-fax.png" alt="การไฟฟ้าส่วนภูมิภาค"></div>
+  <div class="th"><b>การไฟฟ้าส่วนภูมิภาคสาขาอ่าวลึก (สาขาที่ 00349)</b><br>เลขที่ ๑๒๕ หมู่ ๑ ตำบลอ่าวลึกเหนือ<br>อำเภออ่าวลึก จังหวัดกระบี่ ๘๑๑๑๐<br><span style="font-size:12pt">โทรศัพท์ ๐-๗๕๖๖-๖๙๑๘ โทรศัพท์/โทรสาร ๐-๗๕๖๖-๖๙๒๐</span></div>
+  <div class="en"><b>PROVINCIAL ELECTRICITY AUTHORITY (AO-LUEK)</b><span>125 Moo 1 TambolAo-Luek-Nuea</span><span>AmphoeAo-Luek Krabi 81110</span><span>Tel. 0-7566-6918 Tel./Fax. 0-7566-6920</span></div></div>
+ <table class="ft"><tr><td class="big" rowspan="2">ถึง</td><td class="lb">เลขที่</td><td><span class="ln" contenteditable>${esc(thn(v('no')))}</span></td><td class="lb vd">วันที่</td><td><span class="ln" contenteditable>${esc(thn(thD(v('date'))))}</span></td></tr>
+  <tr><td class="lb">ชื่อผู้รับ</td><td><span class="ln" contenteditable>${esc(v('to'))}</span></td><td class="lb vd">ตำแหน่ง</td><td><span class="ln" contenteditable>${esc(v('toPos'))}</span></td></tr>
+  <tr class="g2t"><td class="big" rowspan="2">จาก</td><td class="lb">ชื่อผู้ส่ง</td><td><span class="ln" contenteditable>${esc(v('from'))}</span></td><td class="lb vd">ตำแหน่ง</td><td><span class="ln" contenteditable>${esc(v('fromPos'))}</span></td></tr>
+  <tr><td colspan="2"><b>จำนวนเอกสารแนบ</b>&nbsp;&nbsp;<span class="ln" style="min-width:30mm;text-align:center" contenteditable>${esc(thn(v('att')))}</span>&nbsp;&nbsp;<b>แผ่น</b></td><td class="vd" colspan="2"></td></tr></table>
+ <div class="msgh">ข้อความโทรสาร</div>
+ <div class="body">
+  <p class="p1" contenteditable>กฟส.อ่าวลึก ขออนุมัติสนับสนุนทีมงานก่อสร้าง เพื่อร่วมปฏิบัติงาน ${esc(j.title)} ซึ่งปฏิบัติงานในวัน${TD[d.getDay()]} ที่ ${esc(thn(thD(j.date)))} เพื่อให้การปฏิบัติงานเกิดประสิทธิภาพสูงสุด แล้วเสร็จตามแผนงานที่วางไว้ กฟส.อ่าวลึก ขอเชิญทีมงานร่วมประชุมวางแผนการปฏิบัติงาน ณ ห้องประชุม ${esc(v('room'))} ก่อนวันปฏิบัติงาน ${thn(1)} วัน โดยมีรายละเอียดดังต่อไปนี้</p>
+  ${T.map(t=>`<div class="tm" contenteditable><u>${esc(t.h)}</u>${t.p.map(p=>`<div class="tr"><span>${esc(p.n)}</span><span>ตำแหน่ง  ${esc(thn(p.pos))}  พร้อมชุดทีมงานและ พขร.( บ.)</span></div>`).join('')}</div>`).join('')}
+  <p class="p2" contenteditable>ทั้งนี้ให้แต่ละ กฟส. นำกระเช้าติดรถเครนมาด้วย  โดยมี${esc(v('sup'))}  ${esc(thn(v('supPos')))} เป็นช่างผู้ควบคุมงาน  เบอร์โทรศัพท์  ${esc(thn(v('tel')))}</p>
+ </div>`}
+function resetDoc(){Object.entries(DEF).forEach(([k,x])=>document.getElementById(F[k]).value=x);document.getElementById('job').value='j1';pickJob()}
+resetDoc();
+</script>
+</body></html>
