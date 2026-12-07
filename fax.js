@@ -77,7 +77,7 @@ function faxPaper(){const th=s=>FX.thai?String(s??'').replace(/[0-9]/g,d=>'เนเน
  .fxa4{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:12mm 9mm 15mm 15mm;font-family:'THSarabunNew',sans-serif;font-size:16pt;line-height:1.18;color:#000}
  .fxa4 .hd1{display:grid;grid-template-columns:25mm 1fr auto;gap:2mm;align-items:start}.fxa4 .logo img{width:25mm;display:block}
  .fxa4 .thh{font-size:13.5pt;line-height:1.18;white-space:nowrap}.fxa4 .thh b{font-size:14pt}
- .fxa4 .en{white-space:nowrap;font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.6;text-align:right;font-weight:700;margin-top:1mm}.fxa4 .en b{font-size:9.5pt}.fxa4 .en span{font-weight:400;display:block}
+ .fxa4 .en{white-space:nowrap;font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-size:8pt!important;line-height:13pt;text-align:right;margin-top:1mm;-webkit-text-size-adjust:none;text-size-adjust:none;overflow:hidden}.fxa4 .en b{font-size:7.6pt!important;font-weight:700;display:block;letter-spacing:.1pt}.fxa4 .en span{font-weight:400;display:block}
  .fxa4 table.ft{width:100%;border-collapse:collapse;margin-top:1mm;font-size:16pt;border:1px solid #000}.fxa4 table.ft td{border:none;padding:1.2mm 2.5mm;vertical-align:middle}
  .fxa4 .big{font-weight:700;font-size:18pt;text-align:center;width:22mm;border-right:1px solid #000!important}.fxa4 .lb{font-weight:700;white-space:nowrap;width:1%}
  .fxa4 tr.g2t td{border-top:1px solid #000}.fxa4 td.vd{border-left:1px solid #000}
