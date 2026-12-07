@@ -77,7 +77,7 @@ function faxPaper(){FX._ed=0;const th=s=>FX.thai?String(s??'').replace(/[0-9]/g,
  <div class="msgh">ข้อความโทรสาร</div>
  <p class="p1" contenteditable>กฟส.อ่าวลึก ขออนุมัติสนับสนุนทีมงานก่อสร้าง เพื่อร่วมปฏิบัติงาน ${esc(FX.title)} ซึ่งปฏิบัติงานในวัน${wd} ที่ ${esc(th(thD(FX.jd)))} เพื่อให้การปฏิบัติงานเกิดประสิทธิภาพสูงสุด แล้วเสร็จตามแผนงานที่วางไว้ กฟส.อ่าวลึก ขอเชิญทีมงานร่วมประชุมวางแผนการปฏิบัติงาน ณ ห้องประชุม ${esc(FX.room)} ก่อนวันปฏิบัติงาน ${th(1)} วัน โดยมีรายละเอียดดังต่อไปนี้</p>
  ${FX.teams.map(t=>`<div class="tm" contenteditable><u>${esc(t.h)}</u>${t.p.map(p=>`<div class="tr"><span>${esc(p.n)}</span><span>ตำแหน่ง  ${esc(th(p.pos))}  พร้อมชุดทีมงานและ พขร.( บ.)</span></div>`).join('')}</div>`).join('')}
- <p class="p2" contenteditable>ทั้งนี้ให้แต่ละ กฟส. นำกระเช้าติดรถเครนมาด้วย  โดยมี${esc(FX.sup)}  ${esc(th(FX.supPos))} เป็นช่างผู้ควบคุมงาน  เบอร์โทรศัพท์  ${esc(th(FX.tel))}</p>`}
+ <p class="p2" contenteditable>ทั้งนี้ให้แต่ละ กฟส. นำกระเช้าติดรถเครนมาด้วย&nbsp; โดยมี<span class="nw">${esc(FX.sup).replace(/  +/g,"&nbsp; ")}</span>&nbsp; ${esc(th(FX.supPos)).split(/ +/).filter(Boolean).map(w=>`<span class="nw">${w}</span>`).join(" ")} เป็นช่างผู้ควบคุมงาน&nbsp; เบอร์โทรศัพท์&nbsp;<span class="nw">${esc(th(FX.tel))}</span></p>`}
 // หน้ารายงาน: การ์ดเปิดแบบฟอร์ม
 (function(){const _r=vRpt;vRpt=function(){_r();if(!faxCan())return;const v=document.getElementById('view');
   v.insertAdjacentHTML('afterbegin',`<div class="card fxcard"><div style="font-size:30px">📠</div><div class="sp"><b>หนังสือโทรสารขอทีม (กฟส.อ่าวลึก)</b><div class="note">แบบฟอร์มเหมือนต้นฉบับ · เลือกงานดับไฟแล้วเติมให้อัตโนมัติ · แก้ไขได้ทุกบรรทัด · พิมพ์ A4</div></div><button class="btn pri" onclick="faxOpen()">สร้างหนังสือ</button></div>`);
@@ -109,7 +109,7 @@ function faxPaper(){FX._ed=0;const th=s=>FX.thai?String(s??'').replace(/[0-9]/g,
  .fxa4 .ln{white-space:pre-wrap;border-bottom:1px dotted #555;display:inline-block;min-width:40mm;padding:0 1mm}
  .fxa4 .msgh{font-weight:700;margin-top:7mm}.fxa4 .p1{text-indent:10mm;text-align:justify;text-align-last:left;margin:1mm 13mm 0 10mm}
  .fxa4 .tm{margin:4mm 0 0 23mm}.fxa4 .tr{display:grid;grid-template-columns:37mm auto;column-gap:2mm;white-space:pre-wrap}
- .fxa4 .p2{text-indent:21mm;margin:7mm 13mm 0 10mm;text-align:justify;text-align-last:left}
+ .fxa4 .p2{text-indent:21mm;margin:7mm 13mm 0 10mm;text-align:left;word-spacing:0;line-height:1.55}.fxa4 .nw{white-space:nowrap}
  .fxa4 [contenteditable]{outline:none}.fxa4 [contenteditable]:hover{background:#fff7d6}.fxa4 [contenteditable]:focus{background:#fff3bf}
  @media(max-width:900px){.fxlay{grid-template-columns:1fr}.fxwrap{zoom:.45}}
  @media print{body.faxing>*:not(#faxView){display:none!important}body.faxing #faxView{position:static;background:#fff;overflow:visible}
