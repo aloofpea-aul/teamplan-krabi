@@ -22,6 +22,10 @@ function faxOpen(evId){if(!faxCan())return toast('แบบฟอร์มนี
   document.body.classList.add('faxing');faxDraw()}
 function faxClose(){document.body.classList.remove('faxing');const el=document.getElementById('faxView');if(el)el.innerHTML=''}
 function faxPick(id){const e=EV.find(x=>x.id===id);if(!e)return;FX.ev=id;FX.title=faxTitle(e.title);FX.jd=e.start;FX.teams=faxTeams(e);faxDraw()}
+function faxDSel(k,l){const v=FX[k]||'',[y,m,d]=v?v.split('-').map(Number):[0,0,0],M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],cy=new Date().getFullYear();let yy=[];for(let i=cy-1;i<=cy+2;i++)yy.push(i);if(y&&!yy.includes(y))yy.unshift(y);
+  const o=(a,cur,f)=>a.map(x=>`<option value="${x}" ${x==cur?'selected':''}>${f(x)}</option>`).join('');
+  return `<div style="grid-column:1/-1"><label>${l}</label><div class="fxd" data-k="${k}"><select onchange="faxDCh(this)">${o([...Array(31)].map((_,i)=>i+1),d,x=>x)}</select><select onchange="faxDCh(this)">${o([...Array(12)].map((_,i)=>i+1),m,x=>M[x-1])}</select><select onchange="faxDCh(this)">${o(yy,y,x=>x+543)}</select></div></div>`}
+function faxDCh(el){const w=el.parentNode,s=w.querySelectorAll('select');let d=+s[0].value,m=+s[1].value,y=+s[2].value;const mx=new Date(y,m,0).getDate();if(d>mx){d=mx;s[0].value=d}faxSet(w.dataset.k,`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`)}
 function faxSet(k,v){FX[k]=v;faxPaper()}
 function faxSave(){const d={};Object.keys(FAX_DEF).forEach(k=>d[k]=FX[k]);faxLS('def',d);
   const mem=faxLS('people')||{};FX.teams.forEach(t=>{const p=t.p.filter(x=>x.n.trim());if(p.length)mem[t.h]=p});faxLS('people',mem)}
@@ -30,12 +34,12 @@ function faxTeamsUI(){const E=s=>esc(s).replace(/'/g,'&#39;');return FX.teams.ma
   ${t.p.map((p,j)=>`<div class="fxp"><input placeholder="ชื่อ-สกุล" value="${E(p.n)}" oninput="FX.teams[${i}].p[${j}].n=this.value;faxPaper()"><input placeholder="ตำแหน่ง/สังกัด" value="${E(p.pos)}" oninput="FX.teams[${i}].p[${j}].pos=this.value;faxPaper()"><button class="fxx" onclick="FX.teams[${i}].p.splice(${j},1);faxDraw()">✕</button></div>`).join('')}
   <button class="fxa" onclick="FX.teams[${i}].p.push({n:'',pos:''});faxDraw()">+ เพิ่มคน</button></div>`).join('')}
 function faxDraw(){const jobs=faxJobs();const E=s=>esc(s).replace(/"/g,'&quot;');
-  const inp=(k,l,t)=>`<div><label>${l}</label><input ${t?`type="${t}"`:''} value="${E(FX[k])}" oninput="faxSet('${k}',this.value)"></div>`;
+  const inp=(k,l,t)=>t=='date'?faxDSel(k,l):`<div><label>${l}</label><input ${t?`type="${t}"`:''} value="${E(FX[k])}" oninput="faxSet('${k}',this.value)"></div>`;
   document.getElementById('faxView').innerHTML=`<div class="fxtop"><button class="btn" onclick="faxClose()">‹ กลับ</button><b>📠 หนังสือโทรสารขอทีม · กฟส.อ่าวลึก</b><span class="sp"></span><button class="btn" onclick="faxOpen(FX.ev)">↺ เริ่มใหม่</button><button class="btn pri" onclick="faxPrint()">🖨 พิมพ์ / บันทึก PDF</button></div>
   <div class="fxlay"><div class="fxside">
    <h4>1 · เลือกงานดับไฟ</h4><select onchange="faxPick(this.value)">${jobs.length?jobs.map(e=>`<option value="${e.id}" ${e.id===FX.ev?'selected':''}>${thDate(e.start)} · ${esc(e.title)}</option>`).join(''):'<option>ยังไม่มีงานดับไฟของ อล.</option>'}</select>
-   <div class="fxg">${inp('title','ชื่องาน (ในข้อความ)')}${inp('jd','วันปฏิบัติงาน','date')}</div>
-   <h4>2 · หัวหนังสือ</h4><div class="fxg">${inp('no','เลขที่')}${inp('date','วันที่หนังสือ','date')}${inp('to','ชื่อผู้รับ')}${inp('toPos','ตำแหน่ง')}${inp('from','ชื่อผู้ส่ง')}${inp('fromPos','ตำแหน่ง')}${inp('att','เอกสารแนบ (แผ่น)')}${inp('room','ห้องประชุม')}</div>
+   <div class="fxg">${inp('title','ชื่องาน (ในข้อความ)').replace('<div>','<div style="grid-column:1/-1">')}${inp('jd','วันปฏิบัติงาน','date')}</div>
+   <h4>2 · หัวหนังสือ</h4><div class="fxg">${inp('no','เลขที่').replace('<div>','<div style="grid-column:1/-1">')}${inp('date','วันที่หนังสือ','date')}${inp('to','ชื่อผู้รับ')}${inp('toPos','ตำแหน่ง')}${inp('from','ชื่อผู้ส่ง')}${inp('fromPos','ตำแหน่ง')}${inp('att','เอกสารแนบ (แผ่น)')}${inp('room','ห้องประชุม')}</div>
    <h4>3 · ทีมที่ขอ <span class="note">(จากหน่วยที่มาช่วยงานนี้)</span></h4>${faxTeamsUI()}<button class="fxa" onclick="FX.teams.push({h:'ทีม กฟส.',p:[{n:'',pos:''}]});faxDraw()">+ เพิ่มทีม</button>
    <h4>4 · ช่างผู้ควบคุมงาน</h4><div class="fxg">${inp('sup','ชื่อ')}${inp('supPos','ตำแหน่ง')}${inp('tel','เบอร์โทรศัพท์')}</div>
    <label class="fxc"><input type="checkbox" ${FX.thai?'checked':''} onchange="faxSet('thai',this.checked)"> ใช้เลขไทย (๑๒๓) เหมือนต้นฉบับ</label>
@@ -77,7 +81,8 @@ function faxPaper(){const th=s=>FX.thai?String(s??'').replace(/[0-9]/g,d=>'๐�
  .fxa4{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:12mm 9mm 15mm 15mm;font-family:'THSarabunNew',sans-serif;font-size:16pt;line-height:1.18;color:#000}
  .fxa4 .hd1{display:grid;grid-template-columns:25mm 1fr auto;gap:2mm;align-items:start}.fxa4 .logo img{width:25mm;display:block}
  .fxa4 .thh{font-size:13.5pt;line-height:1.18;white-space:nowrap}.fxa4 .thh b{font-size:14pt}
- .fxa4 .en{white-space:nowrap;font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-size:8pt!important;line-height:13pt;text-align:right;margin-top:1mm;-webkit-text-size-adjust:none;text-size-adjust:none;overflow:hidden}.fxa4 .en b{font-size:7.6pt!important;font-weight:700;display:block;letter-spacing:.1pt}.fxa4 .en span{font-weight:400;display:block}
+ .fxd{display:grid;grid-template-columns:70px 1fr 90px;gap:6px}.fxd select{padding:7px 6px;width:100%;font-size:15px}
+.fxa4 .en{white-space:nowrap;font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-size:8pt!important;line-height:13pt;text-align:right;margin-top:1mm;-webkit-text-size-adjust:none;text-size-adjust:none;overflow:hidden}.fxa4 .en b{font-size:7.6pt!important;font-weight:700;display:block;letter-spacing:.1pt}.fxa4 .en span{font-weight:400;display:block}
  .fxa4 table.ft{width:100%;border-collapse:collapse;margin-top:1mm;font-size:16pt;border:1px solid #000}.fxa4 table.ft td{border:none;padding:1.2mm 2.5mm;vertical-align:middle}
  .fxa4 .big{font-weight:700;font-size:18pt;text-align:center;width:22mm;border-right:1px solid #000!important}.fxa4 .lb{font-weight:700;white-space:nowrap;width:1%}
  .fxa4 tr.g2t td{border-top:1px solid #000}.fxa4 td.vd{border-left:1px solid #000}
