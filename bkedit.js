@@ -54,7 +54,15 @@ function bkMine(id){const e=EV.find(x=>x.id===id);if(!e)return;const [ok,why]=bk
   openSheet(`<div class="row"><h3 class="sp" style="margin:0">${thDate(e.start)}</h3><button class="btn ghost" onclick="closeSheet()">✕</button></div>
    <div class="note" style="margin-bottom:8px">${uTag(e.unit)} งานที่จองแล้ว · ${esc(e.title)}</div>
    <div class="bkact"><button onclick="bkEdit('${id}')"><span>✏️</span><b>แก้รายละเอียดงาน</b><small>ชื่องาน · ทีม/อุปกรณ์ · กบ.06 · รูป</small></button>
-   <button ${ok?'':'disabled'} onclick="bkMove('${id}')"><span>📅</span><b>เปลี่ยนวัน</b><small>${ok?'ย้ายไปวันว่างในเดือนนี้':why}</small></button></div>`)}
+   <button ${ok?'':'disabled'} onclick="bkMove('${id}')"><span>📅</span><b>เปลี่ยนวัน</b><small>${ok?'ย้ายไปวันว่างในเดือนนี้':why}</small></button>
+   ${(()=>{const [dk,dw]=bkDelOK(e);return `<button class="del" ${dk?'':'disabled'} onclick="bkDelAsk('${id}')"><span>🗑</span><b>ลบวันนี้</b><small>${dk?'คืนวันให้ว่าง'+(EV.some(x=>x.type==='L'&&x.ofOut===e.id)?' (ลบ กบ.06 ที่จองคู่ด้วย)':''):dw}</small></button>`})()}</div>`)}
+function bkDelOK(e){if(isCo())return [true,''];const c=(S.rounds&&S.rounds[e.start.slice(0,7)])||{};
+  if(c.status==='published')return [false,'ประกาศแผนแล้ว — ใช้ ขอเปลี่ยนแผน → ยกเลิกวันนี้'];
+  if(HLR().some(r=>(r.evA===e.id||r.evB===e.id)&&/^wait/.test(r.st)))return [false,'มีคำขอเปลี่ยนแผนค้างอยู่'];return [true,'']}
+function bkDelAsk(id){const e=EV.find(x=>x.id===id);
+  openSheet(`<h3 style="margin-top:0;color:#b91c1c">🗑 ลบวันดับไฟนี้?</h3><p style="font-size:16px;line-height:1.6">${uTag(e.unit)} ${esc(e.title)}<br><b>${thDate(e.start)}</b></p>
+   <p class="note">วันนี้จะกลับเป็นวันว่าง${EV.some(x=>x.type==='L'&&x.ofOut===e.id)?' · กบ.06 ที่จองคู่จะถูกลบด้วย':''} · ลบแล้วไม่ได้สิทธิ์เลือกวันคืนในรอบที่ผ่านไปแล้ว (เลือกใหม่ได้ในรอบถัดไป หรือให้แอดมินลงแทน)</p>
+   <div class="row" style="gap:8px"><button class="btn" style="flex:1;justify-content:center" onclick="bkMine('${id}')">ยกเลิก</button><button class="btn pri" style="flex:1;justify-content:center;background:#b91c1c;border-color:#b91c1c" onclick="closeSheet();act('bkDel',{id:'${id}'},'ลบแล้ว')">ยืนยันลบ</button></div>`)}
 function bkEdit(id){const e=EV.find(x=>x.id===id);const hl=e.hl===true||e.hl==='TRUE';const crews=BK_CREW.includes(e.crew)||!e.crew?BK_CREW:[e.crew].concat(BK_CREW);
   const c=(S.rounds&&S.rounds[e.start.slice(0,7)])||{hlQuota:{}};const hlLeft=(c.hlQuota&&c.hlQuota[e.unit]||0)-hlUsed(e.unit,e.start.slice(0,7));
   const lb=EV.find(x=>x.type==='L'&&x.start<=e.start&&x.end>=e.start&&x.ofOut!==e.id);const hlOk=hl||(!lb&&(isCo()||hlLeft>0))&&e.start>TODAY;
@@ -84,7 +92,7 @@ function bkMoveGo(id,d){const e=EV.find(x=>x.id===id);
 .bkmine{padding:10px 12px}.bkr{display:flex;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line,#e5e7eb);cursor:pointer;border-radius:8px}.bkr:hover{background:#fdf4fa}
 .bkd{display:flex;flex-direction:column;align-items:center;min-width:40px;font-size:12px;color:#64748b}.bkd b{font-size:20px;color:#111;line-height:1}.bkb{font-size:15px;white-space:nowrap}
 .bkact{display:grid;gap:8px}.bkact button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;border:1.5px solid var(--line,#e5e7eb);background:#fff;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
-.bkact button span{grid-row:1/3;font-size:24px;align-self:center}.bkact button small{color:#64748b}.bkact button:disabled{opacity:.55;cursor:not-allowed}.bkact button:not(:disabled):hover{border-color:#7a0e5e}
+.bkact button span{grid-row:1/3;font-size:24px;align-self:center}.bkact button small{color:#64748b}.bkact button.del b{color:#b91c1c}.bkact button.del:not(:disabled):hover{border-color:#b91c1c}.bkact button:disabled{opacity:.55;cursor:not-allowed}.bkact button:not(:disabled):hover{border-color:#7a0e5e}
 .mvg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.mvg i{font-style:normal;text-align:center;font-size:12px;color:#64748b}
 .mvg button{aspect-ratio:1.3;border:1px solid var(--line,#e5e7eb);background:#f8fafc;border-radius:8px;font:inherit;font-size:15px;color:#94a3b8}
 .mvg button.fr{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:700;cursor:pointer}.mvg button.cur{background:#7a0e5e;color:#fff;border-color:#7a0e5e}`;document.head.appendChild(st)})();

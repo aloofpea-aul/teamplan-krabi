@@ -156,6 +156,7 @@ function route_(p) {
       case 'faxSign': return faxSign_(u, p);
       case 'bkEdit': return bkEdit_(u, p);
       case 'bkMove': return bkMove_(u, p);
+      case 'bkDel': return bkDel_(u, p);
       case 'installRemind': if (!isCo_(u)) throw new Error('เฉพาะแอดมิน'); return {ok: true, r: installRemind()};
       default: return {ok: false, error: 'unknown action'};
     }
@@ -655,6 +656,17 @@ function bkEdit_(u, p) { // ชื่องาน ทีม/อุปกรณ�
   if (add.length) patch.photos = [String(r.photos || '')].concat(add).filter(Boolean).join(',');
   const r2 = rows_('Events').find(e => e.id === r.id); update_('Events', r2._row, patch);
   audit_(u, 'แก้รายละเอียดวันดับไฟ' + (r.unit !== u.unit ? ' แทน ' + r.unit : ''), r.start + ' ' + patch.title + (patch.hl !== undefined ? (patch.hl ? ' +กบ.06' : ' -กบ.06') : ''));
+  return {ok: true};
+}
+function bkDel_(u, p) { // ลบวันดับไฟที่เลือกไว้ (เจ้าของ: ก่อนประกาศแผน · แอดมิน: ตลอด)
+  const evs = rows_('Events'); const r = evs.find(e => e.id === p.id); bkOwn_(u, r);
+  const cfg = getCfg_('round:' + r.start.slice(0, 7), null) || {};
+  if (!isCo_(u) && cfg.status === 'published') throw new Error('ประกาศแผนแล้ว — ใช้ “ขอเปลี่ยนแผน → ยกเลิกวันนี้” แทน');
+  if (rows_('HLReq').some(q => (q.evA === r.id || q.evB === r.id) && ['wait_peer', 'wait_admin'].indexOf(q.st) >= 0)) throw new Error('งานนี้มีคำขอเปลี่ยนแผนค้างอยู่');
+  const sh = ss_().getSheetByName('Events');
+  [r._row].concat(evs.filter(e => e.ofOut === r.id).map(e => e._row)).sort((a, b) => b - a).forEach(row => sh.deleteRow(row));
+  rows_('UnitPlans').filter(x => x.outId === r.id).forEach(x => update_('UnitPlans', x._row, {outId: ''}));
+  audit_(u, 'ลบวันดับไฟที่เลือก' + (r.unit !== u.unit ? ' แทน ' + r.unit : ''), r.unit + ' ' + r.start + ' ' + r.title);
   return {ok: true};
 }
 function bkMove_(u, p) { // ย้ายวันที่เลือกเองไปวันว่าง: รอบเลือกวัน (ถึงคิวตัวเอง) หรือหลังทุกหน่วยเลือกครบ ก่อนประกาศแผน

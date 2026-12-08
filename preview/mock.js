@@ -24,6 +24,7 @@
     else if(a==='moveEvent'){const L=b.kind==='up'?ST.unitPlans:ST.events;const r=L.find(x=>x.id===b.id);if(r){const len=Math.round((new Date(r.end||r.start)-new Date(r.start))/864e5);const e=new Date(b.start+'T00:00:00Z');e.setUTCDate(e.getUTCDate()+len);r.start=b.start;r.end=e.toISOString().slice(0,10)}}
     else if(a==='faxSave'){ST.faxes=ST.faxes||[];const f=b.fax;let x=f.id&&ST.faxes.find(q=>q.id===f.id);const now=new Date(Date.now()).toISOString();if(x)Object.assign(x,f,{updatedAt:now});else{x=Object.assign({},f,{id:'fx'+o(),byName:ST.me.name,at:now,updatedAt:now});ST.faxes.push(x)}if(b.def)ST.faxDef=b.def;r={ok:true,id:x.id}}
     else if(a==='bkEdit'){const e=ST.events.find(x=>x.id===b.id);Object.assign(e,{title:b.title,crew:b.crew,hl:b.hl})}
+    else if(a==='bkDel'){ST.events=ST.events.filter(x=>x.id!==b.id&&x.ofOut!==b.id)}
     else if(a==='bkMove'){const e=ST.events.find(x=>x.id===b.id);e.start=e.end=b.to;ST.events.filter(x=>x.ofOut===b.id).forEach(x=>{x.start=x.end=b.to})}
     else if(a==='faxSign'){ST.faxSign=b.sign}
     else if(a==='faxDel'){ST.faxes=(ST.faxes||[]).filter(q=>q.id!==b.id)}
