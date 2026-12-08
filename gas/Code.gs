@@ -154,6 +154,7 @@ function route_(p) {
       case 'faxSave': return faxSave_(u, p);
       case 'faxDel': return faxDel_(u, p);
       case 'faxSign': return faxSign_(u, p);
+      case 'installRemind': if (!isCo_(u)) throw new Error('เฉพาะแอดมิน'); return {ok: true, r: installRemind()};
       default: return {ok: false, error: 'unknown action'};
     }
   } finally { if (write) lock.releaseLock(); }
@@ -252,6 +253,41 @@ function digestSend() {
 function installDigest() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'digestSend').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('digestSend').timeBased().everyDays(1).atHour(17).inTimezone('Asia/Bangkok').create();
+  return 'ok';
+}
+// ================= เตือนกำหนดส่งหนังสือ (วันทำการ) · 07:30 ทุกวันทำการ · คนละ 1 ข้อความ/วัน =================
+// หนังสือขอทีม/โทรสาร: ก่อนวันดับไฟ 5 วันทำการ · หนังสือค่าแรง: หลังเสร็จงาน 3 วันทำการ
+function remindSend() {
+  const tz = 'Asia/Bangkok', today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const evs = rows_('Events'); const hol = evs.filter(e => e.type === 'H');
+  const ad = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const wd = d => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && !hol.some(h => h.start <= d && (h.end || h.start) >= d); };
+  const addWD = (d, n) => { let x = d, k = Math.abs(n), s = n < 0 ? -1 : 1; while (k > 0) { x = ad(x, s); if (wd(x)) k--; } return x; };
+  const between = (a, b) => { if (a === b) return 0; const s = a < b ? 1 : -1; let x = a, n = 0, g = 0; while (x !== b && g++ < 400) { x = ad(x, s); if (wd(x)) n += s; } return n; };
+  if (!wd(today)) return 'holiday';
+  const files = rows_('Files'), faxes = rows_('Faxes'), per = {};
+  const add = (unit, line) => idsOfUnit_(unit).forEach(id => (per[id] = per[id] || []).push(line));
+  const st = n => n > 0 ? 'อีก ' + n + ' วันทำการ' : n === 0 ? 'ครบกำหนดวันนี้' : 'เลยกำหนด ' + (-n) + ' วันทำการ';
+  evs.filter(e => e.type === 'O' && UNITS.indexOf(e.unit) >= 0).forEach(e => {
+    const end = e.end || e.start, f = files.filter(x => x.evId === e.id);
+    if (e.start > today && e.start <= ad(today, 45)) {
+      const sent = f.some(x => x.kind === 'inv') || (e.unit === 'อล' && faxes.some(x => x.evId === e.id));
+      if (!sent) { const due = addWD(e.start, -5), n = between(today, due);
+        if (n === 2 || n <= 0) add(e.unit, '✉️ หนังสือขอทีม งาน ' + thD_(e.start) + ' ' + e.title + '\n   ส่งภายใน ' + thD_(due) + ' (' + st(n) + ')'); }
+    } else if (end < today && e.start >= ad(today, -60)) {
+      const w = f.filter(x => x.kind === 'wage'), need = helpers_(e), cov = w.some(x => x.to === 'all') ? need : need.filter(h => w.some(x => x.to === h));
+      if (cov.length < need.length) { const due = addWD(end, 3), n = between(today, due);
+        if (n <= 0 && n >= -10) add(e.unit, '💰 หนังสือค่าแรง งาน ' + thD_(e.start) + ' ' + e.title + ' (ส่งแล้ว ' + cov.length + '/' + need.length + ' หน่วย)\n   ส่งภายใน ' + thD_(due) + ' (' + st(n) + ')'); }
+    }
+  });
+  const grp = {}; Object.keys(per).forEach(id => { const t = per[id].slice(0, 10).join('\n') + (per[id].length > 10 ? '\n…และอีก ' + (per[id].length - 10) + ' งาน' : ''); (grp[t] = grp[t] || []).push(id); });
+  Object.keys(grp).forEach(t => push_(grp[t], '⏰ เตือนกำหนดส่งหนังสือระดมทีม\n' + t));
+  return Object.keys(per).length + ' users';
+}
+/** ติดตั้งตัวตั้งเวลาเตือน 07:30 ทุกวัน (แอดมินกดจากแอปได้ หรือรันจากหน้า Apps Script) */
+function installRemind() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'remindSend').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('remindSend').timeBased().everyDays(1).atHour(7).nearMinute(30).inTimezone('Asia/Bangkok').create();
   return 'ok';
 }
 // โควต้าข้อความ LINE OA เดือนนี้ (ดึงฟรี · แคช 10 นาที)
