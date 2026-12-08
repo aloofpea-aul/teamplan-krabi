@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตัวอย่าง: ขอ กบ.06 แยกจากวันดับไฟ</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;background:#f4f1f5;color:#1f2937;font-size:15px}
+.top{background:#7a0e5e;color:#fff;padding:12px 18px;font-weight:800;font-size:18px}.top small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px;max-width:1500px;margin:auto}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 8px;color:#7a0e5e}.lbl{background:#fff7d6;border:1px dashed #e0b400;border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+.sheet{background:#fff;border-radius:16px;box-shadow:0 8px 30px #0002;padding:16px}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.note{color:#64748b;font-size:13px}
+.seg{display:flex;border:1.5px solid #e5e7eb;border-radius:12px;overflow:hidden}.seg button{flex:1;border:0;background:#fff;padding:9px 6px;font:inherit;font-weight:700}.seg button.on{background:#7a0e5e;color:#fff}.seg button.hl.on{background:#f59e0b;color:#111}
+.f{margin:10px 0}.f label{display:block;font-size:13px;color:#64748b;margin-bottom:4px}.f input,.f select,.f textarea{width:100%;padding:9px 10px;border:1.5px solid #e5e7eb;border-radius:10px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1.5px solid #e5e7eb;border-radius:999px;padding:5px 11px;font-size:14px;background:#fff}.chips span.on{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:700}
+.btn{border:1.5px solid #e5e7eb;background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700}.btn.pri{background:#7a0e5e;color:#fff;border-color:#7a0e5e}.btn.hl{background:#f59e0b;border-color:#f59e0b;color:#111}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;color:#fff;font-weight:700;font-size:12.5px}
+.day{border:1.5px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:10px}.day.o{border-left:6px solid #dc2626}.day.l{border-left:6px solid #f59e0b;background:#fffbeb}
+.day h4{margin:0 0 4px;font-size:16px}.warn{background:#fef3c7;border-radius:8px;padding:6px 9px;font-size:13px;color:#92400e;margin-top:8px}
+.ok{background:#ecfdf5;border-radius:8px;padding:6px 9px;font-size:13px;color:#065f46;margin-top:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}.cal i{font-style:normal;text-align:center;font-size:12px;color:#64748b}
+.c{min-height:62px;border:1px solid #eee;border-radius:8px;background:#fff;padding:3px;font-size:11.5px}.c b{font-size:12px}.c .e{display:block;border-radius:4px;padding:1px 4px;margin-top:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .e.l{background:#fde68a;color:#78350f}.c.dim{background:#f8fafc;color:#cbd5e1}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px}.cmp div{border-radius:10px;padding:8px 10px}.cmp .a{background:#f1f5f9}.cmp .b{background:#ecfdf5}
+ol{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
+</style></head><body>
+<div class="top">ตัวอย่างออกแบบ: ขอฮอตไลน์ กบ.06 แยกจากวันดับไฟ<small>ข้อมูลสมมุติ · วันที่ 12 ม.ค. 70 คท. ดับไฟระดมทีม แต่ กบ.06 ไปช่วย อล. ล้างลูกถ้วยอีกที่</small></div>
+<div class="wrap">
+
+<div><h2>① หน้าเลือกวัน → แตะวัน → แท็บ “⚡ ขอ กบ.06”</h2>
+<div class="lbl">แท็บเดิม “กบ.06 ช่วยงานอย่างเดียว” → เปลี่ยนเป็นฟอร์มเต็ม มีรายละเอียดงานของฮอตไลน์เอง</div>
+<div class="sheet">
+ <div class="row"><b style="font-size:18px" class="sp">อังคาร 12 ม.ค. 70</b><button class="btn">✕</button></div>
+ <div class="seg" style="margin:10px 0"><button>🔴 ดับไฟระดมทีม</button><button class="hl on">⚡ ขอ กบ.06 (งานฮอตไลน์)</button></div>
+ <div class="warn">📌 วันนี้มีดับไฟระดมทีมของ <span class="tag" style="background:#ea580c">คท.</span> ปป.บ้านคลองยาง อยู่แล้ว<br>กบ.06 จะไปช่วย <b>อล.</b> ที่งานด้านล่าง — <u>ไม่ได้ไปงานดับไฟของ คท.</u></div>
+ <div class="f"><label>งาน / สถานที่ที่ กบ.06 ไปช่วย</label><input value="ล้างลูกถ้วย ฟีดเดอร์ ALA F2 บ้านแหลมสัก"></div>
+ <div class="f"><label>ช่วงเวลา</label><input value="08.30–16.00 น."></div>
+ <div class="f"><label>ประเภทงานฮอตไลน์</label><div class="chips"><span class="on">ล้างลูกถ้วย</span><span>เปลี่ยนอุปกรณ์ (live line)</span><span>ตัดต่อสาย/ย้ายแนว</span><span>ตรวจซ่อม</span><span>อื่นๆ…</span></div></div>
+ <div class="f"><label>ผู้ประสานงานหน้างาน</label><input value="นายพุทธภงค์ เมืองด้วง 061-2161682"></div>
+ <div class="f"><label>แนบรูป / แผนที่หน้างาน</label><input type="file"></div>
+ <div class="row note" style="margin:6px 0">⚡ ใช้สิทธิ์ กบ.06 เดือนนี้ · เหลือ 2 วัน → 1 วัน · ไม่นับเป็นวันดับไฟของรอบ</div>
+ <div class="row"><button class="btn">ยกเลิก</button><span class="sp"></span><button class="btn hl">⚡ จอง กบ.06 วันนี้</button></div>
+</div>
+<div class="sheet" style="margin-top:12px"><b>ตอนจองวันดับไฟของตัวเอง</b> ช่อง กบ.06 เปลี่ยนเป็น 2 แบบชัดๆ
+ <div class="chips" style="margin-top:8px"><span>ไม่ขอ กบ.06</span><span class="on">⚡ ขอ กบ.06 มาช่วยงานดับไฟนี้</span></div>
+ <div class="note" style="margin-top:6px">ถ้าอยากให้ กบ.06 ไปอีกที่ ให้จองแท็บ “⚡ ขอ กบ.06” แยก (วันเดียวกันหรือวันอื่นก็ได้)</div></div>
+</div>
+
+<div><h2>② ปฏิทิน / ป๊อปอัปวัน แสดงแยกกันชัดเจน</h2>
+<div class="lbl">กบ.06 เป็นการ์ดสีส้มแยก บอกว่าไปช่วยใคร ที่ไหน และ “ไม่เกี่ยวกับดับไฟวันนี้”</div>
+<div class="sheet">
+ <div class="row"><b style="font-size:18px" class="sp">อังคาร 12 ม.ค. 70</b><span class="note">2 งาน</span></div>
+ <div class="day o"><h4>🔴 ดับไฟระดมทีม · <span class="tag" style="background:#ea580c">คท.</span></h4>ปป.บ้านคลองยาง F4 08.30–16.00 น.<div class="note">ขอ: ทุกทีม+กระเช้าติดเครน · <b>ไม่มี กบ.06</b></div></div>
+ <div class="day l"><h4>⚡ ฮอตไลน์ กบ.06 → ช่วย <span class="tag" style="background:#2563eb">อล.</span></h4>ล้างลูกถ้วย ALA F2 บ้านแหลมสัก · 08.30–16.00 น.<div class="note">ผู้ประสานงาน: นายพุทธภงค์ 061-2161682</div>
+  <div class="row" style="margin-top:6px;gap:12px"><a class="note" style="color:#7a0e5e;font-weight:800">✏️ แก้ไข</a><a class="note" style="color:#7a0e5e;font-weight:800">📅 ย้ายวัน</a><a class="note" style="color:#b91c1c;font-weight:800">🗑 ยกเลิก</a></div></div>
+</div>
+<div class="sheet" style="margin-top:12px"><b>ปฏิทินเดือน</b> — แถบส้ม = กบ.06 (แยกจากแถบดับไฟ)
+ <div class="cal"><i>อา</i><i>จ</i><i>อ</i><i>พ</i><i>พฤ</i><i>ศ</i><i>ส</i>
+  <div class="c dim">10</div><div class="c"><b>11</b></div>
+  <div class="c"><b>12</b><span class="e" style="background:#ea580c">คท. ปป.คลองยาง</span><span class="e l">⚡ อล. ล้างลูกถ้วย</span></div>
+  <div class="c"><b>13</b><span class="e l">⚡ ขพ. เปลี่ยนคอนฯ</span></div>
+  <div class="c"><b>14</b><span class="e" style="background:#16a34a">หคง. ย้ายแนว</span><span class="e l">⚡ หคง. (ช่วยดับไฟ)</span></div>
+  <div class="c"><b>15</b></div><div class="c dim">16</div></div>
+</div></div>
+
+<div><h2>③ กติกาและการแจ้งเตือน</h2>
+<div class="sheet">
+ <b>เปรียบเทียบ</b>
+ <div class="cmp" style="margin-top:8px"><div class="a"><b>ตอนนี้</b><br>“กบ.06 ช่วยงานอย่างเดียว” มีแค่ชื่อ “ช่วยงาน อล.” ไม่มีรายละเอียด · ต้องจองตอนถึงคิวเท่านั้น · แก้/ลบเองไม่ได้</div>
+ <div class="b"><b>แบบใหม่</b><br>มีงาน สถานที่ เวลา ประเภท ผู้ประสานงาน รูป · แก้/ย้าย/ยกเลิกเองได้ · ป๊อปอัปบอกชัดว่าไม่ได้ไปงานดับไฟวันนั้น</div></div>
+ <div style="margin-top:12px"><b>กติกา (เสนอ)</b><ol>
+  <li>1 วัน กบ.06 ไปได้ 1 งาน — ใครจองก่อนได้ก่อน</li>
+  <li>ใช้สิทธิ์ กบ.06/เดือน เหมือนเดิม (ช่องตัวเลขในหน้าแอดมิน)</li>
+  <li>จองได้ <b>ตอนถึงคิวตัวเอง</b> และ <b>หลังทุกหน่วยเลือกวันครบ</b> (ก่อนประกาศแผน) — กันแซงคิว</li>
+  <li>วันที่มีดับไฟของหน่วยอื่นอยู่แล้ว จองได้ แต่ระบบเตือนว่าหน่วยนั้นจะไม่มี กบ.06</li>
+  <li>ถ้าหน่วยนั้นขอ กบ.06 ช่วยดับไฟวันเดียวกันไว้ก่อนแล้ว → วันนั้นจองไม่ได้</li>
+  <li>หลังประกาศแผน: เปลี่ยน/ยกเลิกผ่าน “ขอเปลี่ยนแผน” (แอดมินอนุมัติ)</li></ol></div>
+ <div style="margin-top:10px"><b>แจ้งเตือน / เอกสาร</b><ol>
+  <li>แจ้ง LINE แผนก กบ.06 (หรือกลุ่ม) เมื่อมีการจอง/แก้/ยกเลิก</li>
+  <li>หน้า 🖨 รายงาน: ตาราง “แผนงาน กบ.06 เดือนนี้” พิมพ์ส่ง กบ.06 ได้</li>
+  <li>หนังสือโทรสารของ อล. ดึงงาน กบ.06 ไปใส่ได้ ถ้าต้องการ</li></ol></div>
+</div></div>
+</div></body></html>
