@@ -8,7 +8,7 @@ const UNITS = ['ผกส','ผปบ','อล','คท','หคง','กลต'
 const PLANNER_UNITS = ['ผกส','ผปบ'];
 const ROLE_RANK = {viewer:1, lead:1.5, picker:2, planner:3, coadmin:4, admin:5};
 const SHEETS = {
-  Events:  ['id','start','end','type','unit','title','crew','hl','photos','src','createdBy','createdAt','ofOut'],
+  Events:  ['id','start','end','type','unit','title','crew','hl','photos','src','createdBy','createdAt','ofOut','info'],
   Users:   ['lineId','name','pic','unit','role','status','createdAt','lastLogin','friend','friendAt'],
   Sessions:['token','lineId','expires'],
   Config:  ['key','value'],
@@ -157,6 +157,8 @@ function route_(p) {
       case 'bkEdit': return bkEdit_(u, p);
       case 'bkMove': return bkMove_(u, p);
       case 'bkDel': return bkDel_(u, p);
+      case 'hlBook': return hlBook_(u, p);
+      case 'hlMod': return hlMod_(u, p);
       case 'installRemind': if (!isCo_(u)) throw new Error('เฉพาะแอดมิน'); return {ok: true, r: installRemind()};
       default: return {ok: false, error: 'unknown action'};
     }
@@ -309,7 +311,7 @@ function quota_(force) {
 function state_(u, p) {
   const out = {ok: true, me: {lineId: u.lineId, name: u.name, pic: u.pic, unit: u.unit, role: u.role, status: u.status, friend: friendOf_(u, p && p.recheck)}};
   if (u.status !== 'approved') return out;
-  out.events = rows_('Events').map(e => ({id: e.id, start: e.start, end: e.end, type: e.type, unit: e.unit, title: e.title, crew: e.crew, hl: e.hl === true || e.hl === 'TRUE', photos: e.photos ? String(e.photos).split(',') : [], src: e.src, ofOut: e.ofOut}));
+  out.events = rows_('Events').map(e => ({id: e.id, start: e.start, end: e.end, type: e.type, unit: e.unit, title: e.title, crew: e.crew, hl: e.hl === true || e.hl === 'TRUE', photos: e.photos ? String(e.photos).split(',') : [], src: e.src, ofOut: e.ofOut, info: e.info || ''}));
   out.active = getCfg_('active', '');
   out.rounds = {};
   rows_('Config').filter(r => r.key.startsWith('round:')).forEach(r => out.rounds[r.key.slice(6)] = JSON.parse(r.value));
@@ -381,7 +383,7 @@ function pick_(u, p) {
     if (ev.some(e => e.type === 'L')) throw new Error(it.date + ' กบ.06 มีงานแล้ว');
     if (hlLeft <= 0) throw new Error('สิทธิ์ฮอตไลน์ กบ.06 เดือนนี้หมดแล้ว');
     hlLeft--;
-    const l = {id: newId_(), start: it.date, end: it.date, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', crew: '', hl: '', photos: '', src: 'round', createdBy: u.name, createdAt: now, ofOut: ''};
+    const l = Object.assign({id: newId_(), start: it.date, end: it.date, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', hl: '', src: 'round', createdBy: u.name, createdAt: now, ofOut: ''}, hlInfo_(it, unit));
     append_('Events', l); evs.push(l);
   });
   outs.forEach(it => {
@@ -418,7 +420,7 @@ function adminPick_(u, p) {
   if (it.hlOnly) {
     const ev = evOn_(evs, it.date);
     if (ev.some(e => e.type === 'L')) throw new Error(it.date + ' กบ.06 มีงานแล้ว');
-    append_('Events', {id: newId_(), start: it.date, end: it.date, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', crew: '', hl: '', photos: '', src: 'admin', createdBy: u.name, createdAt: new Date().toISOString(), ofOut: ''});
+    append_('Events', Object.assign({id: newId_(), start: it.date, end: it.date, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', hl: '', src: 'admin', createdBy: u.name, createdAt: new Date().toISOString(), ofOut: ''}, hlInfo_(it, unit)));
     audit_(u, 'ลง กบ.06 ช่วยงาน ' + unit + ' (แอดมิน)', it.date);
     push_(idsOfUnit_(unit), '👑 ' + u.name + ' ลง กบ.06 ช่วยงาน ' + UNAME[unit] + '\n' + thD_(it.date));
     return {ok: true};
@@ -656,6 +658,52 @@ function bkEdit_(u, p) { // ชื่องาน ทีม/อุปกรณ�
   if (add.length) patch.photos = [String(r.photos || '')].concat(add).filter(Boolean).join(',');
   const r2 = rows_('Events').find(e => e.id === r.id); update_('Events', r2._row, patch);
   audit_(u, 'แก้รายละเอียดวันดับไฟ' + (r.unit !== u.unit ? ' แทน ' + r.unit : ''), r.start + ' ' + patch.title + (patch.hl !== undefined ? (patch.hl ? ' +กบ.06' : ' -กบ.06') : ''));
+  return {ok: true};
+}
+// ===== กบ.06 แยกจากวันดับไฟ: รายละเอียดงานฮอตไลน์ =====
+function hlInfo_(it, unit) {
+  const f = it.info || {}; const k = String(f.k || '').slice(0, 60), st = String(f.s || '').slice(0, 200), tm = String(f.tm || '').slice(0, 60), c = String(f.c || '').slice(0, 120);
+  const o = {crew: [k, st, tm, c ? 'ผู้ประสานงาน ' + c : ''].filter(Boolean).join(' · '), info: (k || st || tm || c) ? JSON.stringify({k, s: st, tm, c}) : ''};
+  if (it.photos && it.photos.length) o.photos = it.photos.slice(0, 6).map(b => savePhoto_(b, String(it.date).slice(0, 7) + '_hl_' + unit + '_' + it.date)).join(',');
+  return o;
+}
+const hlUnit_ = e => { const m = e && e.type === 'L' && /^ช่วยงาน (.+)\.$/.exec(e.title || ''); return m ? m[1] : ''; };
+function hlCanMod_(u, r) {
+  const un = hlUnit_(r); if (!un) throw new Error('ไม่พบงาน กบ.06');
+  if (r.ofOut) throw new Error('กบ.06 ที่จองคู่กับวันดับไฟ แก้ที่งานดับไฟนั้นแทน');
+  if (!(isCo_(u) || (u.unit === un && rank_(u) >= 2))) throw new Error('แก้ได้เฉพาะของหน่วยตัวเอง');
+  return un;
+}
+function hlBook_(u, p) { // จอง กบ.06 หลังทุกหน่วยเลือกครบ (ก่อนประกาศแผน) · ใครจองก่อนได้ก่อน
+  const it = p.item || {}, d = String(it.date || ''), month = d.slice(0, 7);
+  const unit = isCo_(u) && p.unit ? p.unit : u.unit; if (UNITS.indexOf(unit) < 0) throw new Error('ไม่พบหน่วยงาน');
+  if (!isCo_(u) && rank_(u) < 2) throw new Error('ต้องเป็นผู้เลือกวันของหน่วย');
+  const cfg = getCfg_('round:' + month, null); if (!cfg) throw new Error('ไม่พบรอบของเดือนนี้');
+  if (!isCo_(u) && cfg.status !== 'swap') throw new Error(cfg.status === 'published' ? 'ประกาศแผนแล้ว — ใช้ขอเปลี่ยนแผน' : 'จอง กบ.06 นอกคิวได้หลังทุกหน่วยเลือกวันครบ');
+  const evs = rows_('Events'), ev = evOn_(evs, d);
+  if (ev.some(e => e.type === 'H')) throw new Error('วันนี้เป็นวันหยุด');
+  if (ev.some(e => e.type === 'L')) throw new Error('วันนี้ กบ.06 มีงานแล้ว');
+  if (!isCo_(u) && (cfg.hlQuota[unit] || 0) - hlUsed_(evs, unit, month) <= 0) throw new Error('สิทธิ์ กบ.06 เดือนนี้หมดแล้ว');
+  append_('Events', Object.assign({id: newId_(), start: d, end: d, type: 'L', unit: '', title: 'ช่วยงาน ' + unit + '.', hl: '', src: 'round', createdBy: u.name, createdAt: new Date().toISOString(), ofOut: ''}, hlInfo_(it, unit)));
+  audit_(u, 'จอง กบ.06 ช่วยงาน ' + unit + (unit !== u.unit ? ' (แทน)' : ''), d);
+  return {ok: true};
+}
+function hlMod_(u, p) { // op: edit | move | del
+  const evs = rows_('Events'); const r = evs.find(e => e.id === p.id); const un = hlCanMod_(u, r);
+  const cfg = getCfg_('round:' + r.start.slice(0, 7), null) || {};
+  if (p.op !== 'edit' && !isCo_(u) && cfg.status === 'published') throw new Error('ประกาศแผนแล้ว — ใช้ขอเปลี่ยนแผน');
+  if (p.op === 'edit') {
+    const o = hlInfo_(Object.assign({}, p.item || {}, {date: r.start}), un);
+    if (o.photos) o.photos = [String(r.photos || '')].concat(o.photos.split(',')).filter(Boolean).join(',');
+    update_('Events', r._row, o); audit_(u, 'แก้งาน กบ.06 ' + un, r.start + ' ' + o.crew);
+  } else if (p.op === 'move') {
+    const to = String(p.to || ''); if (!to.startsWith(r.start.slice(0, 7))) throw new Error('ย้ายได้ภายในเดือนเดียวกัน');
+    const ev = evOn_(evs.filter(e => e.id !== r.id), to);
+    if (ev.some(e => e.type === 'H')) throw new Error('วันนั้นเป็นวันหยุด'); if (ev.some(e => e.type === 'L')) throw new Error('วันนั้น กบ.06 มีงานแล้ว');
+    update_('Events', r._row, {start: to, end: to}); audit_(u, 'ย้าย กบ.06 ' + un, r.start + ' → ' + to);
+  } else if (p.op === 'del') {
+    ss_().getSheetByName('Events').deleteRow(r._row); audit_(u, 'ยกเลิก กบ.06 ' + un, r.start);
+  } else throw new Error('ไม่รู้จักคำสั่ง');
   return {ok: true};
 }
 function bkDel_(u, p) { // ลบวันดับไฟที่เลือกไว้ (เจ้าของ: ก่อนประกาศแผน · แอดมิน: ตลอด)

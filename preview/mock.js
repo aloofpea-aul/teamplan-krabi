@@ -24,13 +24,15 @@
     else if(a==='moveEvent'){const L=b.kind==='up'?ST.unitPlans:ST.events;const r=L.find(x=>x.id===b.id);if(r){const len=Math.round((new Date(r.end||r.start)-new Date(r.start))/864e5);const e=new Date(b.start+'T00:00:00Z');e.setUTCDate(e.getUTCDate()+len);r.start=b.start;r.end=e.toISOString().slice(0,10)}}
     else if(a==='faxSave'){ST.faxes=ST.faxes||[];const f=b.fax;let x=f.id&&ST.faxes.find(q=>q.id===f.id);const now=new Date(Date.now()).toISOString();if(x)Object.assign(x,f,{updatedAt:now});else{x=Object.assign({},f,{id:'fx'+o(),byName:ST.me.name,at:now,updatedAt:now});ST.faxes.push(x)}if(b.def)ST.faxDef=b.def;r={ok:true,id:x.id}}
     else if(a==='bkEdit'){const e=ST.events.find(x=>x.id===b.id);Object.assign(e,{title:b.title,crew:b.crew,hl:b.hl})}
+    else if(a==='hlBook'){const it=b.item;ST.events.push({id:'h'+o(),start:it.date,end:it.date,type:'L',unit:'',title:'ช่วยงาน '+(b.unit||ST.me.unit)+'.',crew:[it.info.k,it.info.s,it.info.tm].join(' · '),info:JSON.stringify(it.info),hl:false,photos:[],src:'round',ofOut:''})}
+    else if(a==='hlMod'){const e=ST.events.find(x=>x.id===b.id);if(b.op==='del')ST.events=ST.events.filter(x=>x.id!==b.id);else if(b.op==='move'){e.start=e.end=b.to}else{e.info=JSON.stringify(b.item.info);e.crew=[b.item.info.k,b.item.info.s].join(' · ')}}
     else if(a==='bkDel'){ST.events=ST.events.filter(x=>x.id!==b.id&&x.ofOut!==b.id)}
     else if(a==='bkMove'){const e=ST.events.find(x=>x.id===b.id);e.start=e.end=b.to;ST.events.filter(x=>x.ofOut===b.id).forEach(x=>{x.start=x.end=b.to})}
     else if(a==='faxSign'){ST.faxSign=b.sign}
     else if(a==='faxDel'){ST.faxes=(ST.faxes||[]).filter(q=>q.id!==b.id)}
     else if(a==='delEvent'){ST.events=ST.events.filter(e=>e.id!==b.id)}
     else if(a==='adminPick'||a==='pick'){const items=a==='pick'?b.items:[b.item];
-      items.forEach(it=>{if(it.hlOnly)ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'L',unit:'',title:'ช่วยงาน '+b.unit+'.',crew:'',hl:false,photos:[],src:'round',ofOut:''});
+      items.forEach(it=>{if(it.hlOnly)ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'L',unit:'',title:'ช่วยงาน '+b.unit+'.',crew:it.info?[it.info.k,it.info.s,it.info.tm].filter(Boolean).join(' · '):'',info:it.info?JSON.stringify(it.info):'',hl:false,photos:[],src:'round',ofOut:''});
         else ST.events.push({id:'p'+o()+Math.random(),start:it.date,end:it.date,type:'O',unit:b.unit,title:it.title||'(ยังไม่ระบุงาน)',crew:it.crew||'',hl:!!it.hl,photos:[],src:'round',ofOut:''})});
       if(a==='pick'){const c=ST.rounds[ST.active];ST.picks.push({month:ST.active,round:c.turn.round,unit:b.unit,dates:items.filter(i=>!i.hlOnly).map(i=>i.date),by:ST.me.lineId,at:'',pass:!!b.pass});
         const ro=c.ro||c.order;const q=id=>{const v=c.perRound[id];return v===undefined||v===null||v===''?1:+v};let j=c.turn.idx+1;while(j<ro.length&&q(ro[j])<=0)j++;
