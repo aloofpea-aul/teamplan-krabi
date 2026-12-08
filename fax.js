@@ -51,7 +51,7 @@ function faxSignUp(inp){const fl=inp.files&&inp.files[0];if(!fl)return;const rd=
 function faxPrint(){window.print();faxStore(true)}
 function faxHist(){const L=faxList();if(!L.length)return '';
   return `<h4>📂 ฉบับที่บันทึกไว้ (${L.length})</h4><select onchange="if(this.value)faxOpen('',this.value)"><option value="">— เปิดฉบับเดิมเพื่อแก้/พิมพ์ซ้ำ —</option>${L.map(f=>`<option value="${f.id}" ${f.id===FX.id?'selected':''}>${f.jd?thDate(f.jd):'-'} · ${esc(f.title||'')} · ${esc(f.byName||'')}</option>`).join('')}</select>`}
-function faxTeamsUI(){const E=s=>esc(s).replace(/'/g,'&#39;');return FX.teams.map((t,i)=>`<div class="fxt"><div class="fxh"><input value="${E(t.h)}" oninput="FX.teams[${i}].h=this.value;faxPaper()"><button class="fxx" title="ลบทีม" onclick="FX.teams.splice(${i},1);faxDraw()">✕</button></div>
+function faxTeamsUI(){const E=s=>esc(s).replace(/'/g,'&#39;');return FX.teams.map((t,i)=>`<div class="fxti"><div class="fxh"><input value="${E(t.h)}" oninput="FX.teams[${i}].h=this.value;faxPaper()"><button class="fxx" title="ลบทีม" onclick="FX.teams.splice(${i},1);faxDraw()">✕</button></div>
   ${t.p.map((p,j)=>`<div class="fxp"><input placeholder="ชื่อ-สกุล" value="${E(p.n)}" oninput="FX.teams[${i}].p[${j}].n=this.value;faxPaper()"><input placeholder="ตำแหน่ง/สังกัด" value="${E(p.pos)}" oninput="FX.teams[${i}].p[${j}].pos=this.value;faxPaper()"><button class="fxx" onclick="FX.teams[${i}].p.splice(${j},1);faxDraw()">✕</button></div>`).join('')}
   <button class="fxa" onclick="FX.teams[${i}].p.push({n:'',pos:''});faxDraw()">+ เพิ่มคน</button></div>`).join('')}
 function faxDraw(){const jobs=faxJobs();const E=s=>esc(s).replace(/"/g,'&quot;');
@@ -86,14 +86,42 @@ function faxPaper(){FX._ed=0;const th=s=>FX.thai?String(s??'').replace(/[0-9]/g,
  <p class="p2" contenteditable>ทั้งนี้ให้แต่ละ กฟส. นำกระเช้าติดรถเครนมาด้วย&nbsp; โดยมี<span class="nw">${esc(FX.sup).replace(/  +/g,"&nbsp; ")}</span>&nbsp; ${esc(th(FX.supPos)).split(/ +/).filter(Boolean).map(w=>`<span class="nw">${w}</span>`).join(" ")} เป็นช่างผู้ควบคุมงาน&nbsp; เบอร์โทรศัพท์&nbsp;<span class="nw">${esc(th(FX.tel))}</span></p>${FX.sign&&S.faxSign?`<div class="sig"><img src="${S.faxSign}" alt=""></div>`:''}`}
 // หน้ารายงาน: การ์ดเปิดแบบฟอร์ม
 (function(){const _r=vRpt;vRpt=function(){_r();if(!faxCan())return;const v=document.getElementById('view');
-  v.insertAdjacentHTML('afterbegin',`<div class="card fxcard"><div style="font-size:30px">📠</div><div class="sp"><b>หนังสือโทรสารขอทีม (กฟส.อ่าวลึก)</b><div class="note">แบบฟอร์มเหมือนต้นฉบับ · เลือกงานดับไฟแล้วเติมให้อัตโนมัติ · แก้ไขได้ทุกบรรทัด · พิมพ์ A4</div></div><button class="btn pri" onclick="faxOpen()">สร้างหนังสือ</button></div>`);
-  const L=faxList();if(L.length){const c=v.querySelector('.fxcard');c.insertAdjacentHTML('afterend',`<div class="card fxhist"><b>📂 หนังสือที่บันทึกไว้ (${L.length})</b>${L.slice(0,8).map(f=>`<div class="fxhr"><div class="sp"><div>${f.jd?thDate(f.jd):'-'} · ${esc(f.title||'')}</div><div class="note">เลขที่ ${esc(f.no||'-')} · ${esc(f.byName||'')} · แก้ล่าสุด ${f.updatedAt?new Date(f.updatedAt).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):''}</div></div><button class="btn" onclick="faxOpen('','${f.id}')">เปิด</button></div>`).join('')}${L.length>8?'<div class="note">ฉบับเก่ากว่านี้ เปิดได้จากในหน้าสร้างหนังสือ</div>':''}</div>`)}};
+  v.insertAdjacentHTML('afterbegin',faxBox())};
+window.FXOLD={};
+function faxBox(){const L=faxList(),by={};L.forEach(f=>{const k=f.evId||f.id;(by[k]=by[k]||[]).push(f)});
+  const G=Object.values(by).map(a=>a.sort((x,y)=>String(y.updatedAt||y.at).localeCompare(String(x.updatedAt||x.at))));
+  const up=G.filter(a=>(a[0].jd||'')>=TODAY).sort((a,b)=>(a[0].jd||'').localeCompare(b[0].jd||'')),past=G.filter(a=>(a[0].jd||'')<TODAY).sort((a,b)=>(b[0].jd||'').localeCompare(a[0].jd||''));
+  const todo=faxJobs().filter(e=>e.start>=TODAY&&e.start<=addD(TODAY,45)&&!faxOf(e.id)).sort((a,b)=>a.start<b.start?-1:1);
+  const ago=t=>{if(!t)return '';const d=Math.round((Date.now()-new Date(t))/864e5);return d<=0?'วันนี้':d===1?'เมื่อวาน':d+' วันก่อน'};
+  const row=(a,old)=>{const f=a[0],d=f.jd?parse(f.jd):null,days=f.jd?Math.round((parse(f.jd)-parse(TODAY))/864e5):null;
+    return `<div class="fxr${old?' old':''}"><div class="fxd2">${d?`<b>${d.getUTCDate()}</b>${TMS[d.getUTCMonth()]}<small>${['อา','จ','อ','พ','พฤ','ศ','ส'][d.getUTCDay()]}</small>`:'-'}</div>
+     <div class="sp"><div class="fxti">${esc(f.title||'(ไม่มีชื่องาน)')}</div>
+      <div class="fxm"><span>📄 ${esc(f.no||'-')}</span>${f.date?`<span>ลงวันที่ ${sd(f.date)}</span>`:''}<span>✍️ ${esc(f.byName||'')}</span><span>แก้ล่าสุด ${ago(f.updatedAt||f.at)}</span>
+      ${days!==null&&days>=0?`<span class="fxc2 ${days<=7?'hot':''}">${days===0?'ดับไฟวันนี้':'อีก '+days+' วันดับไฟ'}</span>`:''}
+      ${a.length>1?`<a href="#" class="fxv" onclick="FXOLD['${f.evId||f.id}']=!FXOLD['${f.evId||f.id}'];render();return false">${FXOLD[f.evId||f.id]?'▾':'▸'} ${a.length} ฉบับ</a>`:''}</div>
+      ${a.length>1&&FXOLD[f.evId||f.id]?`<div class="fxvl">${a.map((x,i)=>`<div>${i?'ฉบับเก่า':'<b>ล่าสุด</b>'} · ${new Date(x.updatedAt||x.at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(x.byName||'')} <a href="#" onclick="faxOpen('','${x.id}');return false">เปิด</a> · <a href="#" style="color:#b91c1c" onclick="faxDelRow('${x.id}');return false">ลบ</a></div>`).join('')}</div>`:''}</div>
+     <div class="fxa"><button class="btn" title="พิมพ์" onclick="faxOpen('','${f.id}');setTimeout(faxPrint,600)">🖨 พิมพ์</button><button class="btn pri" onclick="faxOpen('','${f.id}')">เปิด / แก้</button></div></div>`};
+  return `<div class="card fxbox noprint"><div class="fxhd"><div style="font-size:30px">📠</div><div class="sp"><b>หนังสือโทรสารขอทีม (กฟส.อ่าวลึก)</b><div class="note">แบบฟอร์มเหมือนต้นฉบับ · เลือกงานดับไฟแล้วเติมให้อัตโนมัติ · พิมพ์ A4</div></div><button class="btn pri" onclick="faxOpen()">+ สร้างหนังสือ</button></div>
+   ${todo.length?`<div class="fxtodo">⏰ ยังไม่ได้ทำโทรสาร: ${todo.map(e=>`<button onclick="faxOpen('${e.id}')">${sd(e.start)} · ${esc(faxTitle(e.title)).slice(0,40)}</button>`).join('')}</div>`:''}
+   ${up.length?`<div class="fxsec">งานที่จะถึง (${up.length})</div>${up.map(a=>row(a)).join('')}`:''}
+   ${past.length?`<div class="fxsec"><a href="#" onclick="FXOLD._past=!FXOLD._past;render();return false">${FXOLD._past?'▾':'▸'} งานที่ผ่านไปแล้ว (${past.length})</a></div>${FXOLD._past?past.map(a=>row(a,1)).join(''):''}`:''}
+   ${!L.length?'<div class="note" style="margin-top:8px">ยังไม่มีหนังสือที่บันทึกไว้</div>':''}</div>`}
+window.faxDelRow=async function(id){if(!confirm('ลบหนังสือฉบับนี้?'))return;try{await api('faxDel',{id});S.faxes=(S.faxes||[]).filter(f=>f.id!==id);toast('ลบแล้ว');render()}catch(e){toast('⚠ '+e.message,4000)}}
  // ป๊อปอัปวัน: ปุ่มลัดในงานดับไฟของ อล.
  const _dc=dayClick;dayClick=function(d){_dc(d);if(TAB==='book'||!faxCan())return;
   evOn(d).filter(e=>e.type==='O'&&e.unit==='อล').forEach(e=>{const ft=document.querySelector('#it_'+e.id+' .ft');if(ft){const f=faxOf(e.id);ft.insertAdjacentHTML('afterbegin',f?`<button class="lnk" style="color:#15803d;font-weight:700" onclick="closeSheet();faxOpen('${e.id}','${f.id}')">📠 โทรสาร ✓ ทำแล้ว</button>`:`<button class="lnk" onclick="closeSheet();faxOpen('${e.id}')">📠 โทรสารขอทีม</button>`)}})};
  const css=document.createElement('style');css.textContent=`
  .fxst{font-size:12.5px;opacity:.9;margin-right:4px}.fxhist{margin-top:-4px}.fxhr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fxhr:first-of-type{border-top:0}
  .fxa4 .sig{margin:4mm 13mm 0 0;text-align:right;padding-right:28mm}.fxa4 .sig img{height:19mm}.fxsg{display:flex;align-items:center;gap:10px;margin:4px 0 6px}.fxsg img{height:44px;border:1px dashed var(--line);border-radius:6px;padding:2px 6px;background:#fff}
+ .fxbox{padding:14px 16px;border:2px solid #e9d5f0}.fxhd{display:flex;align-items:center;gap:12px}.fxsec{margin:14px 0 4px;font-size:13px;font-weight:800;color:#7a0e5e}.fxsec a{color:#7a0e5e;text-decoration:none}
+ .fxr{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--line,#e5e7eb);border-radius:12px;margin-top:6px;background:#fff}.fxr.old{background:#fafafa}.fxr:hover{border-color:#d8b4e2}
+ .fxd2{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 0;border-radius:10px;background:#fdf4fa;color:#7a0e5e;font-size:12.5px;line-height:1.15}.fxd2 b{font-size:24px}.fxd2 small{color:#94a3b8}.fxr.old .fxd2{background:#f1f5f9;color:#64748b}
+ .fxti{font-weight:700;font-size:15.5px}.fxm{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#64748b;margin-top:3px}.fxc2{background:#e0f2fe;color:#075985;border-radius:6px;padding:0 6px;font-weight:700}.fxc2.hot{background:#fee2e2;color:#b91c1c}
+ .fxv{color:#7a0e5e;font-weight:700;text-decoration:none}.fxvl{margin-top:6px;font-size:12.5px;color:#475569;border-left:3px solid #e9d5f0;padding-left:8px;display:grid;gap:2px}
+ .fxa{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fxtodo{margin-top:10px;font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ .fxtodo button{border:1px solid #f59e0b;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+ @media(max-width:640px){.fxr{flex-wrap:wrap}.fxa{width:100%}.fxa .btn{flex:1;justify-content:center}}
+ @media print{.fxbox{display:none!important}}
  .fxcard{display:flex;align-items:center;gap:12px;border:2px solid #e9d5f0}
  #faxView{display:none}body.faxing #faxView{display:block;position:fixed;inset:0;z-index:80;background:#eef0f4;overflow:auto}
  .fxtop{position:sticky;top:0;z-index:2;background:var(--pea);color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fxtop b{font-size:16px}
