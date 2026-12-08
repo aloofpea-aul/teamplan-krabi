@@ -1,5 +1,22 @@
 // ===== แก้ไขวันที่เลือก: (1) ก่อนกดยืนยัน (2) หลังยืนยัน: แก้รายละเอียด / ย้ายวันเอง =====
-const BK_CREW=['ทุกทีม+กระเช้าติดเครน','ทุกทีม+กระเช้าติดรถ','ทุกทีม+กระเช้า','กระเช้า07 ทุกสาขา'];
+const BK_CREW=['ทุกทีม+กระเช้าติดเครน','ทุกทีม+กระเช้าติดรถ','ทุกทีม+กระเช้า','กฟส.ทุกสาขา+กระเช้าติดเครน','กระเช้า07 ทุกสาขา'];
+// ---------- ขอทีม/อุปกรณ์: เลือกหน่วยที่ขอเอง ----------
+const CR_BR=['อล','คท','หคง','กลต','ขพ'],CR_EQ=['กระเช้าติดเครน','กระเช้าติดรถ','กระเช้า','กระเช้า07'];let CRB={u:[],q:'กระเช้าติดเครน',own:''};
+function crTxt(){const o=UNITS.map(x=>x.id).filter(x=>x!==CRB.own),br=CR_BR.filter(x=>x!==CRB.own),u=CRB.u;
+  const who=!u.length?'':u.length===o.length?'ทุกทีม':(br.every(x=>u.includes(x))&&u.length===br.length)?'กฟส.ทุกสาขา':u.map(x=>x+'.').join('+');
+  return [who,CRB.q].filter(Boolean).join('+')}
+function crSet(v){const s=document.getElementById('bC');if(s){if(![...s.options].some(o=>o.value===v))s.add(new Option(v));s.value=v}const k=document.getElementById('kC');if(k)k.value=v;
+  document.querySelectorAll('.crw button').forEach(b=>b.classList.toggle('on',b.textContent===v));const p=document.getElementById('crPv');if(p)p.textContent=v||'— ยังไม่ได้เลือก —'}
+function crDraw(){const el=document.getElementById('crB');if(!el)return;const o=UNITS.map(x=>x.id).filter(x=>x!==CRB.own),br=CR_BR.filter(x=>x!==CRB.own);
+  el.innerHTML=`<div class="crl">หน่วยที่ขอ <button type="button" class="q" onclick="CRB.u=${JSON.stringify(br).replace(/"/g,"'")};crDraw()">กฟส.ทุกสาขา</button><button type="button" class="q" onclick="CRB.u=${JSON.stringify(o).replace(/"/g,"'")};crDraw()">ทุกหน่วย</button><button type="button" class="q" onclick="CRB.u=[];crDraw()">ล้าง</button></div>
+   <div class="crg">${o.map(x=>`<button type="button" class="${CRB.u.includes(x)?'on':''}" style="--c:${U[x].c}" onclick="CRB.u=CRB.u.includes('${x}')?CRB.u.filter(z=>z!=='${x}'):CRB.u.concat('${x}');crDraw()">${CRB.u.includes(x)?'✓ ':''}${x}.</button>`).join('')}</div>
+   <div class="crl">อุปกรณ์</div><div class="crg">${CR_EQ.concat(['ไม่ระบุ']).map(x=>`<button type="button" class="${(CRB.q||'ไม่ระบุ')===x?'on':''}" onclick="CRB.q='${x==='ไม่ระบุ'?'':x}';crDraw()">${x}</button>`).join('')}</div>
+   <div class="crpv">ขอ: <b id="crPv"></b></div>`;crSet(crTxt())}
+function crOpen(own){CRB={u:CR_BR.filter(x=>x!==own),q:'กระเช้าติดเครน',own};const el=document.getElementById('crB');if(!el)return;el.hidden=!el.hidden;if(!el.hidden)crDraw()}
+function crEnh(own){const box=document.querySelector('#sheet .crw');if(!box||box.dataset.cr)return;box.dataset.cr=1;
+  const has=[...box.querySelectorAll('button')].map(b=>b.textContent);
+  ['กฟส.ทุกสาขา+กระเช้าติดเครน','กฟส.ทุกสาขา+กระเช้าติดรถ'].filter(v=>!has.includes(v)).forEach(v=>box.insertAdjacentHTML('beforeend',`<button type="button" onclick="crSet('${v}')">${v}</button>`));
+  box.insertAdjacentHTML('beforeend',`<button type="button" class="crx" onclick="crOpen('${own}')">🎯 เลือกหน่วยเอง…</button>`);box.insertAdjacentHTML('afterend','<div id="crB" class="crb" hidden></div>')}
 // ---------- (1) แก้วันที่ติ๊กไว้ก่อนยืนยัน ----------
 let PKE=null;
 const _bkcE=bookClick;
@@ -7,7 +24,7 @@ bookClick=function(d){const c=CFG();const adm=ADM&&isCo();
   const pk=PICK.find(p=>p.date===d);
   if(pk&&!pk.hlOnly&&!adm&&c.status==='open'){PKE={pk};PICK=PICK.filter(p=>p!==pk);_bkcE(d);
     if(!document.getElementById('bT')){PICK.push(pk);PKE=null;return}
-    const t=document.getElementById('bT');t.value=pk.title;const s=document.getElementById('bC');
+    crEnh(ME);const t=document.getElementById('bT');t.value=pk.title;const s=document.getElementById('bC');
     if(pk.crew){if(![...s.options].some(o=>o.value===pk.crew))s.add(new Option(pk.crew));s.value=pk.crew;document.querySelectorAll('.crw button').forEach(b=>b.classList.toggle('on',b.textContent===pk.crew))}
     const h=document.getElementById('bH');if(h&&!h.disabled)h.checked=!!pk.hl;const bu=document.getElementById('bU');if(bu&&pk.upId)bu.value=pk.upId;
     const sh=document.getElementById('sheet');const h3=sh.querySelector('h3');if(h3)h3.innerHTML='✏️ แก้ไข · '+h3.innerHTML;
@@ -15,7 +32,7 @@ bookClick=function(d){const c=CFG();const adm=ADM&&isCo();
     if(pk.photos&&pk.photos.length)document.getElementById('bP')?.insertAdjacentHTML('afterend',`<div class="note">มีรูปเดิม ${pk.photos.length} รูป (เลือกรูปใหม่ = เพิ่มเข้าไป)</div>`);
     return}
   if(c.status!=='swap'||adm){const bk=EV.filter(e=>e.type==='O'&&e.start===d&&bkCanEdit(e));if(bk.length===1)return bkMine(bk[0].id);if(bk.length>1)return bkPickEv(d,bk)}
-  return _bkcE(d)};
+  _bkcE(d);crEnh(ME)};
 const _csE=closeSheet;
 closeSheet=function(){_csE();if(PKE){PICK.push(PKE.pk);PICK.sort((a,b)=>a.date<b.date?-1:1);PKE=null;if(TAB==='book')vBook()}};
 const _spE=savePick;
@@ -68,10 +85,11 @@ function bkEdit(id){const e=EV.find(x=>x.id===id);const hl=e.hl===true||e.hl==='
   const lb=EV.find(x=>x.type==='L'&&x.start<=e.start&&x.end>=e.start&&x.ofOut!==e.id);const hlOk=hl||(!lb&&(isCo()||hlLeft>0))&&e.start>TODAY;
   openSheet(`<div class="row"><h3 class="sp" style="margin:0">✏️ แก้รายละเอียด · ${sd(e.start)}</h3><button class="btn ghost" onclick="closeSheet()">✕</button></div>
    <div class="f"><label>งาน / สถานที่ / ฟีดเดอร์</label><input id="kT" value="${esc(e.title)}"></div>
-   <div class="f"><label>ขอทีม / อุปกรณ์</label><input id="kC" value="${esc(e.crew||'')}"><div class="crw">${crews.map(x=>`<button type="button" class="${x===e.crew?'on':''}" onclick="document.getElementById('kC').value='${x}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${x}</button>`).join('')}</div></div>
+   <div class="f"><label>ขอทีม / อุปกรณ์</label><input id="kC" value="${esc(e.crew||'')}"><div class="crw" data-own="${e.unit}">${crews.map(x=>`<button type="button" class="${x===e.crew?'on':''}" onclick="document.getElementById('kC').value='${x}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${x}</button>`).join('')}</div></div>
    <label class="row" style="margin:8px 0;gap:8px;${hlOk?'':'opacity:.5'}"><input type="checkbox" id="kH" ${hl?'checked':''} ${hlOk?'':'disabled'} style="width:18px;height:18px"> ⚡ ขอฮอตไลน์ กบ.06 ช่วยงาน <span class="note">${lb?'(วันนี้ กบ.06 ไป '+esc(lb.title)+')':hl?'':'(เหลือสิทธิ์ '+Math.max(0,hlLeft)+' วัน)'}</span></label>
    <div class="f"><label>เพิ่มรูป / แผนผังหน้างาน</label><input type="file" id="kP" accept="image/*" multiple></div>
    <div class="row" style="margin-top:10px"><button class="btn" onclick="bkMine('${id}')">← กลับ</button><span class="sp"></span><button class="btn pri" onclick="bkEditSave('${id}')">💾 บันทึก</button></div>`)}
+const _bkEd=bkEdit;bkEdit=function(id){_bkEd(id);const e=EV.find(x=>x.id===id);crEnh(e.unit)};
 async function bkEditSave(id){const p={id,title:document.getElementById('kT').value.trim(),crew:document.getElementById('kC').value.trim(),hl:document.getElementById('kH').checked,photos:await filesToData(document.getElementById('kP'))};
   if(!p.title)return toast('ใส่ชื่องาน');closeSheet();await act('bkEdit',p,'บันทึกการแก้ไขแล้ว')}
 function bkMove(id){const e=EV.find(x=>x.id===id);const ym=e.start.slice(0,7);const c=(S.rounds&&S.rounds[ym])||{};
@@ -93,6 +111,9 @@ function bkMoveGo(id,d){const e=EV.find(x=>x.id===id);
 .bkd{display:flex;flex-direction:column;align-items:center;min-width:40px;font-size:12px;color:#64748b}.bkd b{font-size:20px;color:#111;line-height:1}.bkb{font-size:15px;white-space:nowrap}
 .bkact{display:grid;gap:8px}.bkact button{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;border:1.5px solid var(--line,#e5e7eb);background:#fff;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
 .bkact button span{grid-row:1/3;font-size:24px;align-self:center}.bkact button small{color:#64748b}.bkact button.del b{color:#b91c1c}.bkact button.del:not(:disabled):hover{border-color:#b91c1c}.bkact button:disabled{opacity:.55;cursor:not-allowed}.bkact button:not(:disabled):hover{border-color:#7a0e5e}
+.crw .crx{border-style:dashed!important;color:#7a0e5e;font-weight:700}.crb{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px;margin-top:8px;background:#fafafa}.crl{font-size:13px;color:#64748b;margin:4px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crl .q{border:1px solid var(--line,#e5e7eb);background:#fff;border-radius:999px;padding:2px 10px;font:inherit;font-size:12.5px;cursor:pointer}.crg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.crg button{border:1.5px solid var(--line,#e5e7eb);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.crg button.on{background:var(--c,#7a0e5e);border-color:var(--c,#7a0e5e);color:#fff;font-weight:700}.crpv{font-size:14px;margin-top:4px}.crpv b{color:#7a0e5e}
 .mvg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.mvg i{font-style:normal;text-align:center;font-size:12px;color:#64748b}
 .mvg button{aspect-ratio:1.3;border:1px solid var(--line,#e5e7eb);background:#f8fafc;border-radius:8px;font:inherit;font-size:15px;color:#94a3b8}
 .mvg button.fr{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:700;cursor:pointer}.mvg button.cur{background:#7a0e5e;color:#fff;border-color:#7a0e5e}`;document.head.appendChild(st)})();
