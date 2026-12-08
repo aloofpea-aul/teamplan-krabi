@@ -149,3 +149,5 @@ body.fs .cal .d.d2{min-height:calc((100vh - 110px)/6)}body.fs .eo{font-size:15px
 /* สรุปกิจกรรมของวันใต้หัวป๊อปอัป */
 .dps{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
 .dps button{border:0;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:700;cursor:pointer;color:#fff}
+
+.qn{display:inline-flex;align-items:center;gap:6px}.qn input{width:58px;padding:6px 4px;text-align:center;border:1.5px solid var(--line,#e5e7eb);border-radius:10px;font:inherit;font-size:15px}.qn input.on{border-color:#7a0e5e;background:#7a0e5e;color:#fff;font-weight:700}

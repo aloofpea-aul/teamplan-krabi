@@ -623,8 +623,8 @@ function vSet(){
     <div class="note" style="margin-top:4px">วงลำดับ: ${BASE().map(id=>U[id].name.replace('ผปร.กฟส.','')).join(' → ')} → (วนกลับ)${!saved?` · เดือนใหม่เลื่อนผู้เริ่มให้อัตโนมัติจากเดือนก่อน`:''}${odiff?` · <b style="color:#c2410c">ลำดับเดิมไม่ได้เรียงวน — กด 💾 บันทึก เพื่อปรับ</b>`:''}${olock?' · 🔒 มีหน่วย กฟส. เลือกวันแล้ว เปลี่ยนลำดับไม่ได้':''}</div></div>
     <table><tr><th>ลำดับ</th><th class="c">เลือกได้/รอบ</th><th class="c">ฮอตไลน์/เดือน</th></tr>
     ${c.order.map((id,i)=>{const u=U[id];return`<tr><td style="white-space:nowrap">${i<FIXED?'🔒':'🔁'} ${i+1}. <b style="color:${u.c}">${u.name}</b></td>
-      <td class="c"><div class="seg">${[0,1,2,3].map(n=>`<button class="${QT(c,id)===n?'on':''}" onclick="DRAFT.perRound['${id}']=${n};vSet()">${n}</button>`).join('')}</div></td>
-      <td class="c"><div class="seg">${[0,1,2,3].map(n=>`<button class="${c.hlQuota[id]===n?'on':''}" onclick="DRAFT.hlQuota['${id}']=${n};vSet()">${n}</button>`).join('')}</div></td></tr>`}).join('')}
+      <td class="c"><div class="qn"><div class="seg">${[0,1,2,3].map(n=>`<button class="${QT(c,id)===n?'on':''}" onclick="DRAFT.perRound['${id}']=${n};vSet()">${n}</button>`).join('')}</div><input type="number" min="0" step="1" inputmode="numeric" class="${QT(c,id)>3?'on':''}" value="${QT(c,id)}" title="ใส่จำนวนเองได้ไม่จำกัด" onchange="DRAFT.perRound['${id}']=Math.max(0,parseInt(this.value)||0);vSet()"></div></td>
+      <td class="c"><div class="qn"><div class="seg">${[0,1,2,3].map(n=>`<button class="${+(c.hlQuota[id]||0)===n?'on':''}" onclick="DRAFT.hlQuota['${id}']=${n};vSet()">${n}</button>`).join('')}</div><input type="number" min="0" step="1" inputmode="numeric" class="${+(c.hlQuota[id]||0)>3?'on':''}" value="${+(c.hlQuota[id]||0)}" title="ใส่จำนวนเองได้ไม่จำกัด" onchange="DRAFT.hlQuota['${id}']=Math.max(0,parseInt(this.value)||0);vSet()"></div></td></tr>`}).join('')}
     </table>
     <p class="note">ผกส. และ ผปบ. เลือกก่อนเสมอ · ลำดับ กฟส. เรียงวน เลือกได้แค่หน่วยที่เริ่ม · ทุกรอบในเดือนเรียงลำดับเดิม · หน่วยที่ถึงคิวยกคิวให้หน่วยถัดไปได้ (เฉพาะรอบนั้น)</p>
   </div>
