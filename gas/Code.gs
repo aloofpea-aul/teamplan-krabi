@@ -154,6 +154,8 @@ function route_(p) {
       case 'faxSave': return faxSave_(u, p);
       case 'faxDel': return faxDel_(u, p);
       case 'faxSign': return faxSign_(u, p);
+      case 'bkEdit': return bkEdit_(u, p);
+      case 'bkMove': return bkMove_(u, p);
       case 'installRemind': if (!isCo_(u)) throw new Error('เฉพาะแอดมิน'); return {ok: true, r: installRemind()};
       default: return {ok: false, error: 'unknown action'};
     }
@@ -627,6 +629,54 @@ function editEvent_(u, p) {
   if (!own && !(r.type === 'O' ? isCo_(u) : isPlanner_(u))) throw new Error('ไม่มีสิทธิ์แก้ไข');
   update_('Events', r._row, {title: p.title, crew: p.crew});
   if (!own) audit_(u, 'แก้ไขแทน', r.start + ' ' + r.unit + ' → ' + p.title);
+  return {ok: true};
+}
+// ===== แก้วันดับไฟที่เลือกไปแล้ว (หน่วยเจ้าของ/แอดมิน) =====
+function bkOwn_(u, r) {
+  if (!r || r.type !== 'O') throw new Error('ไม่พบวันดับไฟ');
+  if (!(isCo_(u) || (r.unit === u.unit && rank_(u) >= 2))) throw new Error('แก้ได้เฉพาะงานของหน่วยตัวเอง');
+}
+function bkEdit_(u, p) { // ชื่องาน ทีม/อุปกรณ์ กบ.06 รูป
+  const evs = rows_('Events'); const r = evs.find(e => e.id === p.id); bkOwn_(u, r);
+  const today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+  const patch = {title: String(p.title || '').slice(0, 300) || r.title, crew: String(p.crew || '').slice(0, 200)};
+  const was = r.hl === true || r.hl === 'TRUE', want = !!p.hl, L = evs.find(e => e.type === 'L' && e.ofOut === r.id);
+  if (want !== was) {
+    if (r.start <= today) throw new Error('เปลี่ยน กบ.06 ได้เฉพาะงานที่ยังไม่ถึงวัน');
+    const month = r.start.slice(0, 7), cfg = getCfg_('round:' + month, null) || {hlQuota: {}};
+    if (want) {
+      if (evOn_(evs, r.start).some(e => e.type === 'L')) throw new Error('วันนี้ กบ.06 มีงานอื่นแล้ว');
+      if (!isCo_(u) && (cfg.hlQuota[r.unit] || 0) - hlUsed_(evs, r.unit, month) <= 0) throw new Error('สิทธิ์ กบ.06 เดือนนี้หมดแล้ว');
+      append_('Events', {id: newId_(), start: r.start, end: r.start, type: 'L', unit: '', title: 'ช่วยงาน ' + r.unit + '.', crew: '', hl: '', photos: '', src: 'round', createdBy: u.name, createdAt: new Date().toISOString(), ofOut: r.id});
+    } else if (L) ss_().getSheetByName('Events').deleteRow(L._row);
+    patch.hl = want;
+  }
+  const add = (p.photos || []).slice(0, 6).map(b => savePhoto_(b, r.start.slice(0, 7) + '_' + r.unit + '_' + r.start));
+  if (add.length) patch.photos = [String(r.photos || '')].concat(add).filter(Boolean).join(',');
+  const r2 = rows_('Events').find(e => e.id === r.id); update_('Events', r2._row, patch);
+  audit_(u, 'แก้รายละเอียดวันดับไฟ' + (r.unit !== u.unit ? ' แทน ' + r.unit : ''), r.start + ' ' + patch.title + (patch.hl !== undefined ? (patch.hl ? ' +กบ.06' : ' -กบ.06') : ''));
+  return {ok: true};
+}
+function bkMove_(u, p) { // ย้ายวันที่เลือกเองไปวันว่าง: รอบเลือกวัน (ถึงคิวตัวเอง) หรือหลังทุกหน่วยเลือกครบ ก่อนประกาศแผน
+  const evs = rows_('Events'); const r = evs.find(e => e.id === p.id); bkOwn_(u, r);
+  const to = String(p.to || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(to)) throw new Error('วันที่ไม่ถูกต้อง');
+  const month = r.start.slice(0, 7); if (!to.startsWith(month)) throw new Error('ย้ายได้ภายในเดือนเดียวกัน');
+  const cfg = getCfg_('round:' + month, null); if (!cfg) throw new Error('ไม่พบรอบของเดือนนี้');
+  if (!isCo_(u)) {
+    if (cfg.status === 'published') throw new Error('ประกาศแผนแล้ว — ใช้ “ขอเปลี่ยนแผน / แลกวัน” แทน');
+    if (cfg.status === 'open' && cur_(cfg) !== r.unit) throw new Error('ย้ายวันเองได้เมื่อถึงคิวของ ' + r.unit + '. หรือหลังทุกหน่วยเลือกครบ');
+    if (['open', 'swap'].indexOf(cfg.status) < 0) throw new Error('ยังไม่เปิดให้แก้ไข');
+  }
+  if (rows_('HLReq').some(q => (q.evA === r.id || q.evB === r.id) && ['wait_peer', 'wait_admin'].indexOf(q.st) >= 0)) throw new Error('งานนี้มีคำขอเปลี่ยนแผนค้างอยู่');
+  const others = evs.filter(e => e.id !== r.id);
+  const why = lockReason_(others, cfg, to); if (why) throw new Error(to + ' เลือกไม่ได้: ' + why);
+  const L = evs.find(e => e.type === 'L' && e.ofOut === r.id);
+  if (L && evOn_(others.filter(e => e.id !== L.id), to).some(e => e.type === 'L')) throw new Error('วันใหม่ กบ.06 มีงานอื่นแล้ว — เอาติ๊ก กบ.06 ออกก่อน แล้วค่อยย้าย');
+  const now = new Date().toISOString();
+  update_('Events', r._row, {start: to, end: to});
+  if (L) update_('Events', L._row, {start: to, end: to});
+  rows_('UnitPlans').filter(x => x.outId === r.id).forEach(x => update_('UnitPlans', x._row, {start: to, end: to, updatedAt: now}));
+  audit_(u, 'ย้ายวันที่เลือก' + (r.unit !== u.unit ? ' แทน ' + r.unit : ''), r.unit + ' ' + r.start + ' → ' + to + ' ' + r.title);
   return {ok: true};
 }
 // ย้ายวัน: วันหยุด/อบรม/ประชุม/กบ.06/งานนอกแผน = ผกส./ผปบ./แอดมิน · วันดับไฟ = แอดมิน/โคแอดมิน · แผนหน่วย = หน่วยตัวเอง
