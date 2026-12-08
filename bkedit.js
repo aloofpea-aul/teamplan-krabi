@@ -14,7 +14,7 @@ bookClick=function(d){const c=CFG();const adm=ADM&&isCo();
     const sv=[...sh.querySelectorAll('button')].find(b=>/savePick/.test(b.getAttribute('onclick')||''));if(sv){sv.textContent='💾 บันทึกการแก้ไข';sv.insertAdjacentHTML('beforebegin',`<button class="btn" style="color:#b91c1c;margin-right:6px" onclick="pkDrop()">🗑 เอาวันนี้ออก</button>`)}
     if(pk.photos&&pk.photos.length)document.getElementById('bP')?.insertAdjacentHTML('afterend',`<div class="note">มีรูปเดิม ${pk.photos.length} รูป (เลือกรูปใหม่ = เพิ่มเข้าไป)</div>`);
     return}
-  if(!adm&&c.status==='open'){const mine=EV.find(e=>e.type==='O'&&e.unit===ME&&e.start===d);if(mine)return bkMine(mine.id)}
+  if(c.status!=='swap'||adm){const bk=EV.filter(e=>e.type==='O'&&e.start===d&&bkCanEdit(e));if(bk.length===1)return bkMine(bk[0].id);if(bk.length>1)return bkPickEv(d,bk)}
   return _bkcE(d)};
 const _csE=closeSheet;
 closeSheet=function(){_csE();if(PKE){PICK.push(PKE.pk);PICK.sort((a,b)=>a.date<b.date?-1:1);PKE=null;if(TAB==='book')vBook()}};
@@ -31,6 +31,10 @@ vBook2=function(){_vb2E();
   document.querySelectorAll('.bbar .pkc').forEach((el,i)=>{const p=PICK[i];if(!p)return;el.style.cursor='pointer';el.onclick=ev=>{if(ev.target.closest('button'))return;bookClick(p.date)}});
   bkMineBox()};
 
+// ปุ่ม ✏️ แก้ไข ในป๊อปอัปวัน (หน้าปฏิทิน)
+const _dcBk=dayClick;
+dayClick=function(d){_dcBk(d);if(TAB==='book')return;
+  evOn(d).filter(e=>e.type==='O'&&bkCanEdit(e)).forEach(e=>{const ft=document.querySelector('#it_'+e.id+' .ft');if(ft)ft.insertAdjacentHTML('afterbegin',`<button class="lnk" style="color:#7a0e5e;font-weight:800" onclick="bkMine('${e.id}')">✏️ แก้ไข</button>`)})};
 // ---------- (2) งานที่จองแล้ว ----------
 function bkMoveOK(e){const c=(S.rounds&&S.rounds[e.start.slice(0,7)])||{};if(isCo())return [true,''];
   if(c.status==='published')return [false,'ประกาศแผนแล้ว — ใช้ 🔄 แลกวัน / ขอเปลี่ยนแผน'];
@@ -40,11 +44,12 @@ function bkMoveOK(e){const c=(S.rounds&&S.rounds[e.start.slice(0,7)])||{};if(isC
   return [true,'']}
 const bkCanEdit=e=>isCo()||(S.me.unit===e.unit&&rank()>=2);
 function bkMineBox(){const c=CFG();if(!c||c.status==='setup')return;const ym=S.active;
-  const L=EV.filter(e=>e.type==='O'&&e.unit===ME&&e.start.startsWith(ym)).sort((a,b)=>a.start<b.start?-1:1);if(!L.length||!bkCanEdit(L[0]))return;
-  const html=`<div class="card bkmine"><div class="row"><b>📌 งานที่ ${ME}. จองแล้ว · ${mName(ym)}</b><span class="sp"></span><span class="note">แตะเพื่อแก้</span></div>
-   ${L.map(e=>{const [ok,why]=bkMoveOK(e);return `<div class="bkr" onclick="bkMine('${e.id}')"><span class="bkd"><b>${parse(e.start).getUTCDate()}</b>${TMS[parse(e.start).getUTCMonth()]}</span><span class="sp"><div>${esc(e.title)}${e.hl===true||e.hl==='TRUE'?' ⚡':''}</div><div class="note">${esc(e.crew||'')}</div></span><span class="bkb">✏️${ok?' 📅':''}</span></div>`}).join('')}</div>`;
+  const L=EV.filter(e=>e.type==='O'&&e.start.startsWith(ym)&&(isCo()?true:e.unit===ME)&&bkCanEdit(e)).sort((a,b)=>a.start<b.start?-1:1);if(!L.length)return;
+  const html=`<div class="card bkmine"><div class="row"><b>📌 ${isCo()?'งานที่จองแล้ว (แอดมินแก้ได้ทุกหน่วย)':'งานที่ '+ME+'. จองแล้ว'} · ${mName(ym)}</b><span class="sp"></span><span class="note">แตะเพื่อแก้</span></div>
+   ${L.map(e=>{const [ok,why]=bkMoveOK(e);return `<div class="bkr" onclick="bkMine('${e.id}')"><span class="bkd"><b>${parse(e.start).getUTCDate()}</b>${TMS[parse(e.start).getUTCMonth()]}</span><span class="sp"><div>${isCo()?uTag(e.unit,1)+' ':''}${esc(e.title)}${e.hl===true||e.hl==='TRUE'?' ⚡':''}</div><div class="note">${esc(e.crew||'')}</div></span><span class="bkb">✏️${ok?' 📅':''}</span></div>`}).join('')}</div>`;
   const side=document.querySelector('.la');if(side)side.insertAdjacentHTML('afterbegin',html);
   else document.querySelector('#view .tstrip')?.insertAdjacentHTML('afterend',html)}
+function bkPickEv(d,L){openSheet(`<div class="row"><h3 class="sp" style="margin:0">${thDate(d)}</h3><button class="btn ghost" onclick="closeSheet()">✕</button></div><div class="note">เลือกงานที่จะแก้</div>${L.map(e=>`<button class="btn" style="width:100%;justify-content:flex-start;margin-top:6px" onclick="bkMine('${e.id}')">${uTag(e.unit,1)} ${esc(e.title)}</button>`).join('')}`)}
 function bkMine(id){const e=EV.find(x=>x.id===id);if(!e)return;const [ok,why]=bkMoveOK(e);const hl=e.hl===true||e.hl==='TRUE';
   openSheet(`<div class="row"><h3 class="sp" style="margin:0">${thDate(e.start)}</h3><button class="btn ghost" onclick="closeSheet()">✕</button></div>
    <div class="note" style="margin-bottom:8px">${uTag(e.unit)} งานที่จองแล้ว · ${esc(e.title)}</div>
